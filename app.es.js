@@ -748,7 +748,7 @@ class GLB{
   flat(o){const now=performance.now(),q=this.q;if(!q||(!o.now&&now-(this.ft||0)<140))return;this.ft=now;const d=this.d,W=this.c.width/d,H=this.c.height/d,s=o.src,D=s.getContext('2d').getImageData(0,0,s.width,s.height).data,st=o.st,rh=st*.88,wx=o.wx||0;q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,W,H);for(let r=0;r*rh<H;r++){const od=r%2*.5;for(let c=Math.floor(wx/st-od);;c++){const x=(c+.5+od)*st-wx,y=(r+.54)*rh;if(x>W+st)break;const X=Math.round((x-(o.ox||0))/o.sw*s.width),Y=Math.round((y-(o.oy||0))/o.sh*s.height);if(X<0||Y<0||X>=s.width||Y>=s.height)continue;const j=(Y*s.width+X)*4,f=o.nt?NL:null;q.fillStyle=`rgb(${f?f[D[j]]:D[j]},${f?f[D[j+1]]:D[j+1]},${f?f[D[j+2]]:D[j+2]})`;q.beginPath();q.arc(x,y,st*.42,0,6.3);q.fill()}}}
 }
 /* один холст для живых страниц, второй для неподвижных картинок: так их никогда не бывает больше двух */
-let _G1,_G2;const GLL=()=>_G1=_G1||new GLB(),GLS=()=>_G2=_G2||new GLB();
+let _G1,_G2;const GLL=()=>{_G1=_G1||new GLB();_G1.c.getAnimations?.().forEach(a=>a.cancel());return _G1},GLS=()=>_G2=_G2||new GLB();
 
 /* ───────── фейерверк: заряд взлетает, звёзды разлетаются шаром, теряют скорость, тяжелеют и гаснут ───────── */
 /* у каждой звезды свой хвост из прежних положений, поэтому следы изогнуты, как у настоящих. Виды: kiku хризантема, yana ива, bota пион с сердцевиной, sen тысяча цветков */
@@ -2094,7 +2094,7 @@ const H12=()=>S.set.clock=='12'||S.set.clock=='auto'&&LNG=='en'&&!!new Intl.Date
 const ht=t=>{if(!t||!H12())return t||'';const h=+t.slice(0,2);return(h%12||12)+t.slice(2)+(h<12?' AM':' PM')};
 const atT=(d,t)=>`${d} a las ${ht(t)}`,ftT=(d,a,b)=>`${d}, de ${ht(a)} a ${ht(b)}`;
 const nice=s=>{const n=diff(s,NOW);if(n==0)return"hoy";if(n==1)return"mañana";if(n==-1)return"ayer";if(n==2&&LNG!='en')return"pasado mañana";if(n>1&&n<7)return WD[D(s).getDay()];return dm(s)};
-const cap=s=>s[0].toUpperCase()+s.slice(1);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 function nextRep(t){let d=t.date||NOW,g=0;const day=t.rep.day||D(d).getDate();
   const st=x=>{switch(t.rep.t){case'day':return add(x,1);case'week':return add(x,7);case'month':return addM(x,1,day);case'year':return addM(x,12,day);
     case'wdays':do x=add(x,1);while([0,6].includes(D(x).getDay()));return x}};
@@ -2420,7 +2420,7 @@ const SWP=[['done',"Completar"],['tomorrow',"A mañana"],['date',"Elegir fecha"]
 const SETS=[['lang','languages',"Idioma y hora",LANGS[LNG]],['look','palette',"Aspecto","Tema, sello, imagen, texto"],['sound','volume-2',"Sonido y movimiento","Instrumentos, naturaleza, animaciones"],['tasks','list-checks',"Tareas y gestos","Sellar, deslizar, escribir"],['plan','calendar-days',"Nombre y planes","Meta diaria, semana, inicio"],['notif','bell',"Notificaciones","Recordatorios, resumen matutino"],['data','download',"Datos","Copia, restauración, limpieza"]];
 function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.find(x=>x[0]==k);
   const H=`<div class="top"><button class="ib back" data-act="back" aria-label="Atrás">${ic('chevron-left')}</button><div class="h"><h1>${T0?T0[2]:"Ajustes"}</h1></div></div>`;
-  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"En esta versión no llegan recordatorios":k=='notif'&&!nt?"Desactivadas: no llegarán recordatorios":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 3.6<small>Créditos de sonidos y fuentes</small></span>${ic('chevron-right','go')}</button>`;
+  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"En esta versión no llegan recordatorios":k=='notif'&&!nt?"Desactivadas: no llegarán recordatorios":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 3.6.1<small>Créditos de sonidos y fuentes</small></span>${ic('chevron-right','go')}</button>`;
   return H+({lang:()=>`<div class="grp"><button class="li" data-act="lang"><span class="x">Idioma</span><span class="v set">${s.lang=='auto'?"Como el teléfono":LANGS[LNG]}</span></button>${opt("Hora",seg('clock',[['auto',"Auto"],['24','15:00'],['12','3:00 PM']]))}</div>`,look:()=>`<div class="demo"><div class="rows">${rowHTML({id:'demo',title:"Mantén pulsado el cuadrado",pri:3,subs:[],time:'18:00',rem:0,date:add(NOW,1),list:'inbox'})}</div></div><div class="grp">${opt("Tema",thOpts())}
    ${opt("Color del sello",`<div class="sws" data-seg="seal">${Object.keys(SEALS).map(k=>`<button class="ink${s.seal==k?' on':''}" style="--c:${SEALS[k][1]}" data-act="set" data-k="seal" data-v='"${k}"' aria-label="${SEALS[k][0]}"></button>`).join('')}</div>`)}
    ${opt("Signo del sello",`<div class="signs" data-seg="sign">${[...SIGNS,['own',"propio"]].map(([k,n])=>`<button class="${s.sign==k?'on':''}" data-act="set" data-k="sign" data-v='"${k}"'><span class="hk still" data-ink="s|44|${hsh(k)}|.8|${k=='own'?signOwn():k}"></span>${n}</button>`).join('')}</div>`)}
@@ -2930,7 +2930,7 @@ Object.assign(ACT,{zPick:()=>zPick(),zTime:()=>zTime(),zHome:()=>{sitOut();go('t
  sitMore:()=>{sitQuit();sitDraw();sitBars();ambStop(.5);ambSet(ambNow());hap('tick')}});
 function sitSet(n){if(n!=SIT.min)hap('tick');SIT.min=n;S.set.sitM=n;save();sitDraw()}
 /* другая картина: старая темнеет, новая проступает */
-function sitPic(id){if(id==SIT.id)return;const c=SIT.G.c,go=()=>{SIT.id=id;SIT.re=1;S.set.sitP=id;if(S.sit)S.sit.id=id;save();sitDraw();ambSet(ambNow());if(SIT.st=='run')sitBg()};if(!S.set.motion||!c.animate){go();return}c.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=a=>{if(SIT.on)go();const A=c.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'});a.target.cancel()}}
+function sitPic(id){if(id==SIT.id)return;const c=SIT.G.c,go=()=>{SIT.id=id;SIT.re=1;S.set.sitP=id;if(S.sit)S.sit.id=id;save();sitDraw();ambSet(ambNow());if(SIT.st=='run')sitBg()};if(!S.set.motion||!c.animate){go();return}c.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish=a=>{try{if(SIT.on)go()}finally{c.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'});a.target.cancel()}}}
 /* выбор картины: собранные цветные, остальные серые */
 function zPick(){const g=zGot(),l=[...ZIDS.filter(i=>g.has(i)),...ZIDS.filter(i=>!g.has(i))];if(SIT.st=='run'){clearTimeout(SIT.ut)}
   const s=sheet(`<h2 class="ser">Dónde <i>nos sentamos</i></h2><p>${g.size==1?"Completa imágenes del día y aparecerán aquí.":`${g.size} de ${ZIDS.length} abiertas. Completa una imagen y aparecerá aquí.`}</p><div class="zgr">${l.map(i=>{const n=ZSP.indexOf(i),on=g.has(i);return`<button class="zt${on?'':' no'}${i==SIT.id?' on':''}" data-z="${i}" aria-label="${SC(i).name}${on?'':", aún sin completar"}"><span style="background-position:${(n%8)/7*100}% ${Math.floor(n/8)/(Math.ceil(ZSP.length/8)-1)*100}%"></span>${SC(i).name}</button>`}).join('')}</div>`);
