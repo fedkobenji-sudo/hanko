@@ -20,4 +20,10 @@
 - Пианино: Cody Bromley для Blankie, freesound 859607, CC0.
 - Лоу-фай и джаз написаны для приложения, инструменты FluidR3 GM (CC BY 3.0). Сделаны для приложения: переезд, светофор, дверной колокольчик, синкансэн, гудок, автомат, мелодия магазина, чайник, треск пластинки.
 - Финальные мелодии и звуки уведомлений сведены для приложения из FluidR3 GM (CC BY 3.0), Echograin (CC BY 4.0), Kinoton 378431 (CC0), SFX Kit (CC0).
+
+### Добавлено в 3.7
+- CC0: jonopodmore 607215 (мокугё), Vrymaa 739753 (колокольчики судзу) и 792664 (губной орган сё), macdaddyno1 352605 (летний праздник), Sam Gossner, VCSL (семплы для кото, перестроены под звук кото в sakura-fantasy; фразы сочинены для приложения).
+- FluidR3 GM (CC BY 3.0), сыграно для приложения: сямисэн, гэта, школьный звонок (вестминстерская четверть, XVIII век), мелодия станции (своя), дудочка чарумэра (старый уличный напев), рожок продавца тофу, кадушка.
+- Сделано для приложения: венчик для матча. Колотушка сторожа: SFX Kit (CC0) и FluidR3.
+- Салют: те же записи (rubberduck, 16FThumaF, CC0), отодвинуты вдаль.
 Копии записей взяты из открытых репозиториев: sawwaudio/audio-ecosystem-sounds-1, codybrom/Blankie, envyx10/focus-space, Darkrai9x/vbook-settings, mshomper/ebb, billpwchan/sakura-fantasy, shuangboxu/alpenruhe, lack435/mattekar-project, MarcWebber/hanabi, Mkail14/BTM-AI.
