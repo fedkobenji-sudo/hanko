@@ -4,7 +4,7 @@
 - Капля воды: сгенерирована для приложения.
 - Дерево: SFX Kit (Wyzowl), npm sfx-brain-kit, CC0.
 - Шрифты Cormorant, Golos Text, Shippori Mincho: SIL OFL 1.1. Значки Lucide: ISC.
-- Картины нарисованы кодом для приложения. Часть пейзажей по мотивам работ (общественное достояние): Хокусай, Хиросигэ, Огата Корин, Хасэгава Тохаку, Кобаяси Киётика.
+- Картины нарисованы кодом специально для приложения.
 
 ## Живой звук (версия 1.3)
 Все записи обрезаны, сведены, отфильтрованы и сжаты в Opus, у голосов добавлено эхо.
@@ -24,3 +24,7 @@
 - github.com/remvze/moodist (cafe, restaurant, busy-street, inside-a-train, train, vinyl-effect): по словам автора сборника, CC0 или Pixabay Content License, без указания по файлам. Записи обрезаны, отфильтрованы, сведены.
 - ESC-50, клипы CC0: philsapphire 256452, Jeanine2012 149940 (кошка), Zabuhailo 145719 (вода в чашку).
 - Музыка lofi и jazz написана для приложения, инструменты FluidR3 GM (CC BY 3.0). Сигналы переезда, светофора и двери сделаны для приложения.
+
+## Звуки 3.0
+- github.com/remvze/moodist (waves, campfire, droplets, wind-in-trees, walk-in-snow, walk-on-gravel, rain-on-umbrella, rain-on-window, rain-on-tent, seagulls, cat-purring, frog, crowd, library, night-village, sailboat, rowing-boat, vinyl-effect, boiling-water, paper, wind-chimes, singing-bowl): по словам автора сборника, CC0 или Pixabay Content License. Записи обрезаны, отфильтрованы, сведены.
+- Синкансэн, сиси-одоси, гудок маяка, гул автомата, мелодия магазина, чайник: сделаны для приложения.
