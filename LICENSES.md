@@ -28,3 +28,6 @@
 ## Звуки 3.0
 - github.com/remvze/moodist (waves, campfire, droplets, wind-in-trees, walk-in-snow, walk-on-gravel, rain-on-umbrella, rain-on-window, rain-on-tent, seagulls, cat-purring, frog, crowd, library, night-village, sailboat, rowing-boat, vinyl-effect, boiling-water, paper, wind-chimes, singing-bowl): по словам автора сборника, CC0 или Pixabay Content License. Записи обрезаны, отфильтрованы, сведены.
 - Синкансэн, сиси-одоси, гудок маяка, гул автомата, мелодия магазина, чайник: сделаны для приложения.
+
+## Погода
+Open-Meteo.com, данные CC BY 4.0, бесплатно для некоммерческого использования. Звук спички (spichka) синтезирован для «Ханко».
