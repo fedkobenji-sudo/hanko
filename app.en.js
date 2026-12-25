@@ -1808,7 +1808,7 @@ const ambNow=()=>{const p=pages[pages.length-1];return lvId(SIT.on?SIT.id:p&&p.t
 const ambOn=()=>SIT.on?!SIT.mute:S.set.amb,hush=()=>document.hidden&&!(SIT.on&&SIT.st=='run'&&!SIT.mute);
 /* природа отступает, пока звучит финал */
 function ambDuck(sec){const m=AMB.m;if(!m)return;const t=AC.currentTime,v=ambV();m.gain.cancelScheduledValues(t);m.gain.setTargetAtTime(v*.28,t,.4);m.gain.setTargetAtTime(v,t+sec,1.6)}
-const FINS=[['fin1',"Temple"],['fin2',"Koto"],['fin3',"Bells"],['off',"Silent"]];
+const FINS=[['fin1',"Temple"],['fin2',"Koto"],['fin3',"Bells"],['fin4',"Flute"],['fin5',"Piano"],['fin6',"Bowl"],['off',"Silent"]];
 const TONES=[['koto',"Koto"],['kane',"Temple bell"],['suzu',"Bells"],['ki',"Wood"],['sys',"Same as phone"],['off',"Silent"]];
 let tnSrc=null;
 function toneP(t){if(tnSrc)try{tnSrc.stop()}catch(e){}tnSrc=null;if(t=='sys'||t=='off'||!ac())return;sLoad('t_'+t).then(b=>{const c=AC,s=c.createBufferSource(),g=c.createGain();c.resume();s.buffer=b;g.gain.value=.9;s.connect(g).connect(c.destination);s.start();tnSrc=s}).catch(()=>{})}
@@ -2107,7 +2107,7 @@ const REM=[[null,"No"],[0,"On time"],[5,"5 min before"],[10,"10 min before"],[15
 const SEALS={red:["Vermilion",'#C93E25','#D8492D'],indigo:["Indigo",'#33558C','#4F76B5'],matcha:["Matcha",'#4B743A','#5F8C4C'],plum:["Plum",'#9C3A62','#B8507A'],gold:["Ochre",'#96660F','#A97716']};
 const PRS=[['both',"Tap and hold"],['tap',"Tap only"],['hold',"Hold only"]],TOUR=21;
 const SIGNS=[['済',"done"],['了',"complete"],['福',"luck"],['花',"flower"]];
-const NAVS=[['kalimba',"Kalimba"],['drop',"Water drop"],['wood',"Marimba"],['bell',"Bell"],['off',"Silent"]];
+const NAVS=[['kalimba',"Kalimba"],['drop',"Water drop"],['wood',"Marimba"],['bell',"Bell"],['str',"String"],['bamb',"Bamboo"],['shoji',"Paper door"],['off',"Silent"]];
 /* бусины светятся только на тёмном, поэтому все темы тёмные */
 /* тема: имя, цвет кнопок, цвет текста на них, цвет печати, если он светлее кнопки. У чёрной кнопки цвета бумаги, а печать остаётся красной */
 const THM=[['evening',"Evening",'#D8492D','#FFF6EA'],['lantern',"Lanterns",'#E2A33C','#241505'],['clen',"Maple",'#C93A4A','#FFF3EE','#E8606A'],['sakura',"Sakura",'#EE9DB5','#2C101B'],['plum',"Plum",'#B64E8B','#FFF2F8','#DB78B1'],['fuji',"Wisteria",'#A795EC','#180F2E'],['indigo',"Indigo",'#4672C6','#F5F9FF','#7FA5EE'],['zaliv',"Bay",'#45B8AC','#06211F'],['matcha',"Matcha",'#9FC464','#152109'],['black',"Black",'#E9DDC6','#1A1410','#D8492D']];
@@ -2227,7 +2227,8 @@ const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;
 async function sndLoad(){if(!ac()||!window.SNDB)return;for(const k in SNDB)if(!BUF[k])try{BUF[k]=await dec(SNDB[k])}catch(e){}}
 function ply(k,v=1,at=0,rate=1){const b=BUF[k];if(!b||!S.set.sound||document.hidden)return;const c=ac();if(c.state=='suspended')c.resume();const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v*volG()*1.3*lvG(k.startsWith('bead')||k=='wood'?'B':'T');s.connect(g).connect(c.destination);s.start(c.currentTime+at)}
 /* одна мягкая нота выбранного инструмента, ступени пентатоники ре минор */
-const nt=(semi,v,at=0)=>S.set.nav!='off'&&ply('n_'+S.set.nav,v,at,2**(semi/12));
+/* бамбук и дверь не поют гамму: они лишь чуть меняют высоту, а дверь ещё и звучит один раз вместо трёх нот подряд */
+const NTK={bamb:.42,shoji:.16},nt=(semi,v,at=0)=>{const n=S.set.nav;n!='off'&&!(n=='shoji'&&at)&&ply('n_'+n,v,at,2**(semi*(NTK[n]||1)/12))};
 function snd(k,x=0){if(k=='done'){ply('wood',.9);ply('taiko',.5,0,1.15);const n=(doneOn(NOW).length-1)%11;ply('koto'+n,.75,.13);if(x==3)ply('koto'+Math.min(10,n+2),.55,.24)}
   else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
   else if(k=='fin')finPlay()}
@@ -2481,7 +2482,7 @@ const SWP=[['done',"Complete"],['tomorrow',"To tomorrow"],['date',"Pick a date"]
 const SETS=[['lang','languages',"Language and time",LANGS[LNG]],['look','palette',"Appearance","Theme, stamp, picture, text"],['sound','volume-2',"Sound and motion","Instruments, nature, animations"],['tasks','list-checks',"Tasks and gestures","Stamping, swipes, input"],['plan','calendar-days',"Name and plans","Daily goal, week, start screen"],['notif','bell',"Notifications","Reminders, morning overview"],['data','download',"Data","Backup, restore, clear"]];
 function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.find(x=>x[0]==k);
   const H=`<div class="top"><button class="ib back" data-act="back" aria-label="Back">${ic('chevron-left')}</button><div class="h"><h1>${T0?T0[2]:"Settings"}</h1></div></div>`;
-  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"Reminders don’t arrive in this version":k=='notif'&&!nt?"Off: reminders won’t arrive":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 3.9.2<small>Sound and font credits</small></span>${ic('chevron-right','go')}</button>`;
+  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"Reminders don’t arrive in this version":k=='notif'&&!nt?"Off: reminders won’t arrive":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 3.9.3<small>Sound and font credits</small></span>${ic('chevron-right','go')}</button>`;
   return H+({lang:()=>`<div class="grp"><button class="li" data-act="lang"><span class="x">Language</span><span class="v set">${s.lang=='auto'?"Same as phone":LANGS[LNG]}</span></button>${opt("Time",seg('clock',[['auto',"Auto"],['24','15:00'],['12','3:00 PM']]))}</div>`,look:()=>`<div class="demo"><div class="rows">${rowHTML({id:'demo',title:"Press and hold the square",pri:3,subs:[],time:'18:00',rem:0,date:add(NOW,1),list:'inbox'})}</div></div><div class="grp">${opt("Theme",thOpts())}
    ${opt("Stamp color",`<div class="sws sl" data-seg="seal"><button class="chip${s.seal=='auto'?' on':''}" data-act="set" data-k="seal" data-v='"auto"'>Same as theme</button><i class="br"></i>${Object.keys(SEALS).map(k=>`<button class="ink${s.seal==k?' on':''}" style="--c:${SEALS[k][1]}" data-act="set" data-k="seal" data-v='"${k}"' aria-label="${SEALS[k][0]}"></button>`).join('')}</div>`)}
    ${opt("Stamp character",`<div class="signs" data-seg="sign">${[...SIGNS,['own',"custom"]].map(([k,n])=>`<button class="${s.sign==k?'on':''}" data-act="set" data-k="sign" data-v='"${k}"'><span class="hk still" data-ink="s|44|${hsh(k)}|.8|${k=='own'?signOwn():k}"></span>${n}</button>`).join('')}</div>`)}

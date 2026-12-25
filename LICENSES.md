@@ -26,4 +26,9 @@
 - FluidR3 GM (CC BY 3.0), сыграно для приложения: сямисэн, гэта, школьный звонок (вестминстерская четверть, XVIII век), мелодия станции (своя), дудочка чарумэра (старый уличный напев), рожок продавца тофу, кадушка.
 - Сделано для приложения: венчик для матча. Колотушка сторожа: SFX Kit (CC0) и FluidR3.
 - Салют: те же записи (rubberduck, 16FThumaF, CC0), отодвинуты вдаль.
+
+### Добавлено в 3.9.3
+- Разделы. «Бамбук»: Fg2 (Commons: Shishiodoshi-LS100103.ogg, общественное достояние). «Струна»: Sam Gossner, VCSL (CC0). «Сёдзи»: Kenney, RPG Audio и Casino Audio (kenney.nl, CC0).
+- Когда картина собрана, мелодии сочинены для приложения. «Флейта»: Commons Shakuhachi-flute-440Hz.ogg (общественное достояние или CC0), кото VCSL (CC0). «Пианино»: Steinway B, Versilian Studios, VCSL (CC0). «Чаша»: milivolt 367128 (CC BY 4.0).
+
 Копии записей взяты из открытых репозиториев: sawwaudio/audio-ecosystem-sounds-1, codybrom/Blankie, envyx10/focus-space, Darkrai9x/vbook-settings, mshomper/ebb, billpwchan/sakura-fantasy, shuangboxu/alpenruhe, lack435/mattekar-project, MarcWebber/hanabi, Mkail14/BTM-AI.

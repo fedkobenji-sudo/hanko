@@ -1808,7 +1808,7 @@ const ambNow=()=>{const p=pages[pages.length-1];return lvId(SIT.on?SIT.id:p&&p.t
 const ambOn=()=>SIT.on?!SIT.mute:S.set.amb,hush=()=>document.hidden&&!(SIT.on&&SIT.st=='run'&&!SIT.mute);
 /* природа отступает, пока звучит финал */
 function ambDuck(sec){const m=AMB.m;if(!m)return;const t=AC.currentTime,v=ambV();m.gain.cancelScheduledValues(t);m.gain.setTargetAtTime(v*.28,t,.4);m.gain.setTargetAtTime(v,t+sec,1.6)}
-const FINS=[['fin1','Храм'],['fin2','Кото'],['fin3','Колокольчики'],['off','Без звука']];
+const FINS=[['fin1','Храм'],['fin2','Кото'],['fin3','Колокольчики'],['fin4','Флейта'],['fin5','Пианино'],['fin6','Чаша'],['off','Без звука']];
 const TONES=[['koto','Кото'],['kane','Колокол храма'],['suzu','Колокольчики'],['ki','Дерево'],['sys','Как в телефоне'],['off','Без звука']];
 let tnSrc=null;
 function toneP(t){if(tnSrc)try{tnSrc.stop()}catch(e){}tnSrc=null;if(t=='sys'||t=='off'||!ac())return;sLoad('t_'+t).then(b=>{const c=AC,s=c.createBufferSource(),g=c.createGain();c.resume();s.buffer=b;g.gain.value=.9;s.connect(g).connect(c.destination);s.start();tnSrc=s}).catch(()=>{})}
@@ -2107,7 +2107,7 @@ const REM=[[null,'Нет'],[0,'Вовремя'],[5,'За 5 мин'],[10,'За 10
 const SEALS={red:['Киноварь','#C93E25','#D8492D'],indigo:['Индиго','#33558C','#4F76B5'],matcha:['Маття','#4B743A','#5F8C4C'],plum:['Слива','#9C3A62','#B8507A'],gold:['Охра','#96660F','#A97716']};
 const PRS=[['both','И тап, и прижать'],['tap','Только тап'],['hold','Только прижать']],TOUR=21;
 const SIGNS=[['済','выполнено'],['了','завершено'],['福','удача'],['花','цветок']];
-const NAVS=[['kalimba','Калимба'],['drop','Капля воды'],['wood','Маримба'],['bell','Колокольчик'],['off','Без звука']];
+const NAVS=[['kalimba','Калимба'],['drop','Капля воды'],['wood','Маримба'],['bell','Колокольчик'],['str','Струна'],['bamb','Бамбук'],['shoji','Сёдзи'],['off','Без звука']];
 /* бусины светятся только на тёмном, поэтому все темы тёмные */
 /* тема: имя, цвет кнопок, цвет текста на них, цвет печати, если он светлее кнопки. У чёрной кнопки цвета бумаги, а печать остаётся красной */
 const THM=[['evening','Вечер','#D8492D','#FFF6EA'],['lantern','Фонари','#E2A33C','#241505'],['clen','Клён','#C93A4A','#FFF3EE','#E8606A'],['sakura','Сакура','#EE9DB5','#2C101B'],['plum','Слива','#B64E8B','#FFF2F8','#DB78B1'],['fuji','Глициния','#A795EC','#180F2E'],['indigo','Индиго','#4672C6','#F5F9FF','#7FA5EE'],['zaliv','Залив','#45B8AC','#06211F'],['matcha','Маття','#9FC464','#152109'],['black','Чёрная','#E9DDC6','#1A1410','#D8492D']];
@@ -2227,7 +2227,8 @@ const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;
 async function sndLoad(){if(!ac()||!window.SNDB)return;for(const k in SNDB)if(!BUF[k])try{BUF[k]=await dec(SNDB[k])}catch(e){}}
 function ply(k,v=1,at=0,rate=1){const b=BUF[k];if(!b||!S.set.sound||document.hidden)return;const c=ac();if(c.state=='suspended')c.resume();const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v*volG()*1.3*lvG(k.startsWith('bead')||k=='wood'?'B':'T');s.connect(g).connect(c.destination);s.start(c.currentTime+at)}
 /* одна мягкая нота выбранного инструмента, ступени пентатоники ре минор */
-const nt=(semi,v,at=0)=>S.set.nav!='off'&&ply('n_'+S.set.nav,v,at,2**(semi/12));
+/* бамбук и дверь не поют гамму: они лишь чуть меняют высоту, а дверь ещё и звучит один раз вместо трёх нот подряд */
+const NTK={bamb:.42,shoji:.16},nt=(semi,v,at=0)=>{const n=S.set.nav;n!='off'&&!(n=='shoji'&&at)&&ply('n_'+n,v,at,2**(semi*(NTK[n]||1)/12))};
 function snd(k,x=0){if(k=='done'){ply('wood',.9);ply('taiko',.5,0,1.15);const n=(doneOn(NOW).length-1)%11;ply('koto'+n,.75,.13);if(x==3)ply('koto'+Math.min(10,n+2),.55,.24)}
   else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
   else if(k=='fin')finPlay()}
@@ -2481,7 +2482,7 @@ const SWP=[['done','Выполнить'],['tomorrow','На завтра'],['date
 const SETS=[['lang','languages','Язык и время',LANGS[LNG]],['look','palette','Оформление','Тема, печать, картина, текст'],['sound','volume-2','Звук и движение','Инструменты, природа, анимации'],['tasks','list-checks','Дела и жесты','Как ставить печать, свайпы, ввод'],['plan','calendar-days','Имя и планы','Цель на день, неделя, запуск'],['notif','bell','Уведомления','Напоминания, утренний обзор'],['data','download','Данные','Копия, восстановление, очистка']];
 function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.find(x=>x[0]==k);
   const H=`<div class="top"><button class="ib back" data-act="back" aria-label="Назад">${ic('chevron-left')}</button><div class="h"><h1>${T0?T0[2]:'Настройки'}</h1></div></div>`;
-  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?'В этой версии напоминания не приходят':k=='notif'&&!nt?'Выключены: напоминания не придут':d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Ханмару 3.9.2<small>Об авторах звуков и шрифтов</small></span>${ic('chevron-right','go')}</button>`;
+  if(!T0)return H+`<div class="grp">${SETS.map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?'В этой версии напоминания не приходят':k=='notif'&&!nt?'Выключены: напоминания не придут':d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Ханмару 3.9.3<small>Об авторах звуков и шрифтов</small></span>${ic('chevron-right','go')}</button>`;
   return H+({lang:()=>`<div class="grp"><button class="li" data-act="lang"><span class="x">Язык</span><span class="v set">${s.lang=='auto'?'Как в телефоне':LANGS[LNG]}</span></button>${opt('Время',seg('clock',[['auto','Авто'],['24','15:00'],['12','3:00 PM']]))}</div>`,look:()=>`<div class="demo"><div class="rows">${rowHTML({id:'demo',title:'Прижми квадрат и держи',pri:3,subs:[],time:'18:00',rem:0,date:add(NOW,1),list:'inbox'})}</div></div><div class="grp">${opt('Тема',thOpts())}
    ${opt('Цвет печати',`<div class="sws sl" data-seg="seal"><button class="chip${s.seal=='auto'?' on':''}" data-act="set" data-k="seal" data-v='"auto"'>Как в теме</button><i class="br"></i>${Object.keys(SEALS).map(k=>`<button class="ink${s.seal==k?' on':''}" style="--c:${SEALS[k][1]}" data-act="set" data-k="seal" data-v='"${k}"' aria-label="${SEALS[k][0]}"></button>`).join('')}</div>`)}
    ${opt('Знак на печати',`<div class="signs" data-seg="sign">${[...SIGNS,['own','своя']].map(([k,n])=>`<button class="${s.sign==k?'on':''}" data-act="set" data-k="sign" data-v='"${k}"'><span class="hk still" data-ink="s|44|${hsh(k)}|.8|${k=='own'?signOwn():k}"></span>${n}</button>`).join('')}</div>`)}
