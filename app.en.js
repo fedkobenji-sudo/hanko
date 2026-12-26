@@ -2182,7 +2182,7 @@ function nextRep(t){let d=t.date||NOW,g=0;const day=t.rep.day||D(d).getDate();
   do d=st(d);while(d<=NOW&&g++<9000);return d}
 
 /* ───────── состояние ───────── */
-const DEF={lang:'auto',clock:'auto',theme:'evening',seal:'auto',th2:0,sign:'済',own:'',kana:false,shape:'sq',press:'both',scene:'auto',pool:'all',chg:'day',finale:'fin1',tone:'koto',loud:false,hand:'r',build:'lr',shine:1,nav:'kalimba',fs:1,density:'mid',motion:true,sound:true,amb:false,vol:.75,vs:0,haptic:true,name:'',
+const DEF={lang:'auto',clock:'auto',theme:'evening',seal:'auto',th2:0,sign:'済',own:'',kana:false,shape:'sq',press:'both',scene:'auto',pool:'all',chg:'day',finale:'fin1',tone:'koto',loud:false,hand:'r',delb:true,build:'lr',shine:1,nav:'kalimba',fs:1,density:'mid',motion:true,sound:true,amb:false,vol:.75,vs:0,haptic:true,name:'',
   right:'done',left:'date',sort:'smart',showDone:true,chain:false,goal:4,list:'inbox',week:1,start:'today',digest:null,rem:0,calm:'week',sky:'clock',wx:'',sitM:25,sitB:'bowl',sitP:'',sitQ:false,sitD:true,sp:'',lvT:0,lvS:0,lvB:0,lvA:0,lvF:0,bk:0};
 let S;
 const fresh=()=>({v:1,app:'hanko',hello:false,tasks:[],hist:{},days:{},built:{},fin:'',wx:null,sit:null,sits:{},mix:{},set:{...DEF},lists:[
@@ -2276,7 +2276,7 @@ function ply(k,v=1,at=0,rate=1){const b=BUF[k];if(!b||!S.set.sound||document.hid
 /* бамбук и дверь не поют гамму: они лишь чуть меняют высоту, а дверь ещё и звучит один раз вместо трёх нот подряд */
 const NTK={bamb:.42,shoji:.16},nt=(semi,v,at=0)=>{const n=S.set.nav;n!='off'&&!(n=='shoji'&&at)&&ply('n_'+n,v,at,2**(semi*(NTK[n]||1)/12))};
 function snd(k,x=0){if(k=='done'){ply('wood',.9);ply('taiko',.5,0,1.15);const n=(doneOn(NOW).length-1)%11;ply('koto'+n,.75,.13);if(x==3)ply('koto'+Math.min(10,n+2),.55,.24)}
-  else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
+  else if(k=='del'){[2,0,3,1,2,0].forEach((b,i)=>ply('bead'+b,.42-.05*i,.03+i*.062,1-.07*i))}else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
   else if(k=='fin')finPlay()}
 /* частицы */
 const fxSize=(c,d)=>{const w=innerWidth*d|0,h=innerHeight*d|0;if(c.width!=w||c.height!=h){c.width=w;c.height=h}};
@@ -2402,6 +2402,8 @@ const sorter=()=>S.set.sort=='manual'?(a,b)=>a.ord-b.ord:S.set.sort=='pri'?(a,b)
 
 /* ───────── шаблоны ───────── */
 const chk=(t,act='toggle')=>`<button class="chk p${t.pri||0}" data-act="${act}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.title||"Step")}"><i></i><svg viewBox="0 0 26 26"><path pathLength="1" d="M7.2 13.6l4 4.2 7.6-9"/></svg></button>`;
+/* корзинка с тремя бусинами: крышка приподнимается под пальцем */
+const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc("Delete: "+t.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rl"><path d="M4.2 6.9h15.6M9.3 6.7V5.4c0-.9.7-1.6 1.6-1.6h2.2c.9 0 1.6.7 1.6 1.6v1.3"/></g><path d="M6 9.6l.7 8.9c.1 1.1 1 1.9 2.1 1.9h6.4c1.1 0 2-.8 2.1-1.9l.7-8.9"/><g class="rb"><circle cx="10.2" cy="17" r="1.6"/><circle cx="13.8" cy="17" r="1.6"/><circle cx="12" cy="13.9" r="1.6"/></g></svg></button>`;
 function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.subs.filter(s=>s.d).length;
   if(t.done&&o.doneDate)m.push(`<span>${cap(nice(day(t.doneAt)))}</span>`);
   if(!t.done&&t.date&&(o.date||late))m.push(`<span class="${late?'late':''}">${ic('calendar-days')}${nice(t.date)}</span>`);
@@ -2410,7 +2412,7 @@ function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.su
   if(t.subs.length)m.push(`<span>${ic('list-checks')}${sd} of ${t.subs.length}</span>`);
   if(t.note)m.push(`<span aria-label="Has a note">${ic('text')}</span>`);
   if(!o.noList&&t.list!='inbox')m.push(`<span><i class="dot" style="--c:${L(t.list).color}"></i>${esc(L(t.list).name)}</span>`);
-  return`<div class="row${t.done?' done':''}" data-id="${t.id}" data-key="${t.id}" style="--n:${Math.min(i,14)}"><div class="rowin p${t.pri}">${chk(t)}<button class="body" data-act="open"><span class="ttl"><span class="st">${esc(t.title)}</span></span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button>${t.done?hkH(t):pm(t.pri)}</div></div>`}
+  return`<div class="row${t.done?' done':''}" data-id="${t.id}" data-key="${t.id}" style="--n:${Math.min(i,14)}"><div class="rowin p${t.pri}">${chk(t)}${S.set.delb&&t.id!='demo'?RMB(t):''}<button class="body" data-act="open"><span class="ttl"><span class="st">${esc(t.title)}</span></span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button>${t.done?hkH(t):pm(t.pri)}</div></div>`}
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let cnt=0;
 const rows=(l,o)=>`<div class="rows">${l.map(t=>rowHTML(t,o,cnt++)).join('')}</div>`;
@@ -2533,14 +2535,14 @@ const SWP=[['done',"Complete"],['tomorrow',"To tomorrow"],['date',"Pick a date"]
 const SETS=[['lang','languages',"Language and time",LANGS[LNG]],['look','palette',"Appearance","Theme, stamp, picture, text"],['wid','layout-dashboard',"Widgets","Picture and tasks right on your home screen"],['sound','volume-2',"Sound and motion","Volume, presets, instruments"],['tasks','list-checks',"Tasks and gestures","Stamping, swipes, input"],['plan','calendar-days',"Name and plans","Daily goal, week, start screen"],['notif','bell',"Notifications","Reminders, morning overview"],['data','download',"Data","Backup, restore, clear"]];
 function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.find(x=>x[0]==k);
   const H=`<div class="top"><button class="ib back" data-act="back" aria-label="Back">${ic('chevron-left')}</button><div class="h"><h1>${T0?T0[2]:"Settings"}</h1></div></div>`;
-  if(!T0)return H+`<div class="grp">${SETS.filter(q=>q[0]!='wid'||N&&N.pin).map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"Reminders don’t arrive in this version":k=='notif'&&!nt?"Off: reminders won’t arrive":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 4.0<small>Sound and font credits</small></span>${ic('chevron-right','go')}</button>`;
+  if(!T0)return H+`<div class="grp">${SETS.filter(q=>q[0]!='wid'||N&&N.pin).map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?"Reminders don’t arrive in this version":k=='notif'&&!nt?"Off: reminders won’t arrive":d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Hanmaru 4.1<small>Sound and font credits</small></span>${ic('chevron-right','go')}</button>`;
   return H+({lang:()=>`<div class="grp"><button class="li" data-act="lang"><span class="x">Language</span><span class="v set">${s.lang=='auto'?"Same as phone":LANGS[LNG]}</span></button>${opt("Time",seg('clock',[['auto',"Auto"],['24','15:00'],['12','3:00 PM']]))}</div>`,look:()=>`<div class="demo"><div class="rows">${rowHTML({id:'demo',title:"Press and hold the square",pri:3,subs:[],time:'18:00',rem:0,date:add(NOW,1),list:'inbox'})}</div></div><div class="grp">${opt("Theme",thOpts())}
    ${opt("Stamp color",`<div class="sws sl" data-seg="seal"><button class="chip${s.seal=='auto'?' on':''}" data-act="set" data-k="seal" data-v='"auto"'>Same as theme</button><i class="br"></i>${Object.keys(SEALS).map(k=>`<button class="ink${s.seal==k?' on':''}" style="--c:${SEALS[k][1]}" data-act="set" data-k="seal" data-v='"${k}"' aria-label="${SEALS[k][0]}"></button>`).join('')}</div>`)}
    ${opt("Stamp character",`<div class="signs" data-seg="sign">${[...SIGNS,['own',"custom"]].map(([k,n])=>`<button class="${s.sign==k?'on':''}" data-act="set" data-k="sign" data-v='"${k}"'><span class="hk still" data-ink="s|44|${hsh(k)}|.8|${k=='own'?signOwn():k}"></span>${n}</button>`).join('')}</div>`)}
    ${s.sign=='own'?`<label class="li"><span class="x">Stamp text<small>Name or initials, up to 6 characters</small></span><input id="own" class="v" maxlength="8" value="${esc(s.own)}" placeholder="${esc(s.name||"Name")}" enterkeyhint="done" autocomplete="off"></label>${opt("Written in",seg('kana',[[false,"Letters"],[true,"Katakana"]]))}`:''}${opt("Stamp shape",seg('shape',[['sq',"Square"],['ro',"Round"]]))}
    <div class="opt"><span>Preview</span><div class="trio">${[['s',62,"Regular task",''],['b',74,"Important task",''],['g',74,"Day complete",goldT(NOW)]].map(([k,z,n,t],i)=>`<div><span class="hk still" data-ink="${k}|${z}|${41+i*7}|.82${t?'|'+t:''}"></span>${n}</div>`).join('')}</div></div>
    <button class="li" data-act="pic"><span class="x">Picture of the day<small>${ALL.length} pictures, weather and build order</small></span><span class="v set">${s.scene=='auto'?(s.chg=='h3'?"Every 3 hours":"New every day"):SC(s.scene).name}</span></button>
-   ${skyOpt()}${opt("Bead colour",seg('shine',[[0,"Subtle"],[1,"Soft"],[2,"Bright"]]))}${opt("Text size",seg('fs',[[.93,"Small"],[1,"Normal"],[1.1,"Large"],[1.2,"Huge"]]))}${opt("Spacing",seg('density',[['tight',"Tight"],['mid',"Normal"],['air',"Airy"]]))}</div>`,sound:()=>vSnd(),wid:()=>vWid(),tasks:()=>`<div class="grp">${opt("How to stamp",seg('press',PRS))}<button class="li" data-act="tour">${ic('hand')}<span class="x">Show tutorial<small>Try tapping and holding</small></span>${ic('chevron-right','go')}</button>${opt("Checkbox",seg('hand',[['r',"Right, under your thumb"],['l',"Left"]]))}${opt("Swipe right",seg('right',SWP))}${opt("Swipe left",seg('left',SWP))}
+   ${skyOpt()}${opt("Bead colour",seg('shine',[[0,"Subtle"],[1,"Soft"],[2,"Bright"]]))}${opt("Text size",seg('fs',[[.93,"Small"],[1,"Normal"],[1.1,"Large"],[1.2,"Huge"]]))}${opt("Spacing",seg('density',[['tight',"Tight"],['mid',"Normal"],['air',"Airy"]]))}</div>`,sound:()=>vSnd(),wid:()=>vWid(),tasks:()=>`<div class="grp">${opt("How to stamp",seg('press',PRS))}<button class="li" data-act="tour">${ic('hand')}<span class="x">Show tutorial<small>Try tapping and holding</small></span>${ic('chevron-right','go')}</button>${opt("Checkbox",seg('hand',[['r',"Right, under your thumb"],['l',"Left"]]))}${tog('delb',"Delete button on tasks","Deletes with one tap, and you can undo")}${opt("Swipe right",seg('right',SWP))}${opt("Swipe left",seg('left',SWP))}
    ${tog('showDone',"Show completed")}${tog('chain',"Add several in a row","The input window stays open")}
    <button class="li" data-act="defList"><span class="x">New tasks go to</span><span class="v set">${esc(L(s.list).name)}</span></button></div>`,plan:()=>`<div class="grp"><label class="li"><span class="x">Your name</span><input id="nm" class="v" maxlength="24" value="${esc(s.name)}" placeholder="Name" enterkeyhint="done" autocomplete="off"></label><div class="li"><span class="x">Daily goal</span><span class="step"><button class="ib" data-act="goal" data-n="-1" aria-label="Less">${ic('minus')}</button><b id="goal">${s.goal}</b><button class="ib" data-act="goal" data-n="1" aria-label="More">${ic('plus')}</button></span></div>
    ${opt("Week starts on",seg('week',[[1,"Monday"],[0,"Sunday"]]))}${opt("Open on launch",seg('start',[['today',"Today"],['plan',"Plans"],['lists',"Lists"]]))}</div>`,
@@ -2579,7 +2581,7 @@ function pop(){const p=pages.pop();if(!p)return false;document.activeElement?.bl
 
 /* тост */
 let tsT,snap=null;
-function toast(m,undo,act){const e=$('#toast');clearTimeout(tsT);e.innerHTML=`<span role="status">${esc(m)}</span>${undo?`<button data-act="undo">Undo</button>`:''}${act?`<button data-act="${act[1]}" data-id="${act[2]}">${act[0]}</button>`:''}`;e.classList.add('on');tsT=setTimeout(()=>e.classList.remove('on'),undo||act?4600:2600)}
+function toast(m,undo,act){const e=$('#toast');clearTimeout(tsT);e.innerHTML=`<span role="status">${esc(m)}</span>${undo?`<button data-act="undo">Undo</button>`:''}${act?`<button data-act="${act[1]}" data-id="${act[2]}">${act[0]}</button>`:''}`;e.classList.add('on');tsT=setTimeout(()=>e.classList.remove('on'),undo||act?5600:2600)}
 const mark=()=>snap=JSON.stringify({tasks:S.tasks,lists:S.lists,hist:S.hist,sort:S.set.sort,pr:{d:NOW,p:dayP()},rd:S.rd,fin:S.fin});
 function undo(){if(!snap)return;clearTimeout(finT);const s=JSON.parse(snap);snap=null;S.tasks=s.tasks;S.lists=s.lists;S.hist=s.hist;S.pr=s.pr;if(s.rd&&S.rd&&s.rd.s==S.rd.s){S.rd=s.rd;S.fin=s.fin}if(dayLeft().length&&S.fin==NOW)S.fin='';S.set.sort=s.sort;$('#toast').classList.remove('on');snd('undo');hap('tick');save();refresh()}
 
@@ -2599,7 +2601,12 @@ const resolve=v=>getComputedStyle(root).getPropertyValue(v).trim();
 const sgOn=b=>$$('button',b.parentElement).forEach(x=>x.classList.toggle('on',x==b));
 function restore(t){mark();const p1=dayP(),d=day(t.doneAt);if(S.hist[d]){S.hist[d]--;if(!S.hist[d])delete S.hist[d]}t.done=false;t.doneAt=0;delete t.ink;if(d==NOW){const l=dayLeft().length,n=doneR().length;S.pr={d,p:!n?0:l<2?n/(n+1):Math.max(0,Math.min(1,(p1*l-1)/(l-1)))}}snd('undo');hap('tick');save();refresh()}
 function toggle(t,row){if(row?.classList.contains('doing')){undo();return}t.done?restore(t):complete(t,row)}
-function del(t){mark();S.tasks=S.tasks.filter(x=>x!=t);hap('tick');save();refresh();toast("Task deleted",true)}
+function del(t,row){mark();S.tasks=S.tasks.filter(x=>x!=t);hap('tick');const a=row&&S.set.motion;snd('del');save();a?crumble(row,t.pri):refresh();toast("Task deleted",true);if(a)later(560)}
+/* дело рассыпается на бусины: край карточки тает от кнопки, вдоль него падают бусины */
+function crumble(row,pri){const c=$('.rowin',row),q=c.getBoundingClientRect(),th=S.set.hand=='r',b=$('.rm',row).getBoundingClientRect(),x0=th?b.right+6:b.left-6,W=th?x0-q.left:q.right-x0,cs=[resolve('--ink2'),resolve('--ink3'),resolve('--sf2'),resolve('--a'),pri?resolve('--p'+pri):resolve('--ink2')],t0=performance.now(),D=430;
+  row.classList.add('gone');c.style.setProperty('--gx',th?'100%':'0%');let n=0;const N=Math.min(130,Math.round(W/2.4));
+  const f=now=>{const u=Math.min(1,(now-t0)/D),e=u*(1.6-.6*u);for(;n<N*e;n++){const x=x0+(th?-1:1)*W*(n/N),y=q.top+5+Math.random()*(q.height-10);FX.p.push({x,y,vx:(th?.5:-.5)+(Math.random()-.5)*1.5,vy:-.9-Math.random()*1.5,r:1.9+Math.random()*1.5,l:1,d:.017+Math.random()*.012,c:cs[n%7<3?0:n%7<5?1:n%7<6?4:3],a:0,w:0})}
+    fxRun();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function finale(n){const f=$('#fin'),id=sceneId();$('#toast').classList.remove('on');f.innerHTML=`<div class="fpic"></div><span class="hk date" aria-hidden="true"></span><div class="ft"><b>Day <i>complete</i></b><span>Done: ${dela(n)}. “${SC(id).name}” is complete.</span></div><button class="btn w">${S.built[NOW]?"Put in the album":"Build a house on the street"}</button>`;f.className='on';inkPut($('.hk.date',f),'g',112,hsh(NOW),.9,goldT(NOW));
   const l=liveIn($('.fpic',f),id,1,Math.min($('#app').offsetWidth,560),{wait:350,lv:1});snd('fin');const o=innerWidth/2;setTimeout(()=>{if(f.className!='on')return;f.classList.add('hit');setTimeout(()=>{if(f.className.includes('on')){bz(45,255);ply('taiko',.9);ply('koto10',.5,.12);burst(innerWidth-82,$('.fpic',f).getBoundingClientRect().bottom+10,'#E9BC55',26)}},S.set.motion?210:0)},1650);
   const rain=k=>{if(f.className.includes('on')&&k<3){for(let i=0;i<9;i++)setTimeout(()=>burst(Math.random()*innerWidth,-8,'#F3B9C4',1,'petals'),i*70);setTimeout(()=>rain(k+1),750)}};setTimeout(()=>rain(0),1500);
@@ -2771,7 +2778,8 @@ const ACT={
  search:()=>{Q='';const p=push('search');const i=$('#q',p.el);i.oninput=()=>{Q=i.value;$('#found',p.el).innerHTML=vFound()};i.onkeydown=e=>{if(e.key=='Enter')i.blur()};setTimeout(()=>focus(i),60)},
  list:(b,d)=>push('list',{k:d.k}),newList:()=>listEdit(null),editList:(b,d)=>listEdit(d.k),
  toggle:b=>{const r=b.closest('.row'),dm=r.dataset.id=='demo',t=dm?null:T(r.dataset.id);if(pressM()=='hold'&&(dm||t&&!t.done)&&Date.now()-tEnd<700&&!r.classList.contains('doing')){holdMore(r);return}if(dm){demo(r);return}t&&toggle(t,r)},
- open:b=>{const r=b.closest('.row');if(r.dataset.id!='demo'&&!r.classList.contains('doing'))taskSheet(r.dataset.id)},
+ rmv:b=>{const r=b.closest('.row'),t=T(r.dataset.id);if(t&&!r.matches('.doing,.gone,.swiping'))del(t,r)},
+ open:b=>{const r=b.closest('.row');if(r.dataset.id!='demo'&&!r.classList.contains('gone')&&!r.classList.contains('doing'))taskSheet(r.dataset.id)},
  fold:(b,d)=>{folded.has(d.k)?folded.delete(d.k):folded.add(d.k);hap('tick');refresh()},
  lateToday:()=>{mark();const l=open().filter(t=>t.date&&t.date<NOW);l.forEach(t=>t.date=NOW);save();refresh();toast("Moved to: "+dela(l.length),true)},
  sort:()=>{const o=[['smart',"Smart","Time first, then priority"],['pri',"By priority","Bonsai, bamboo, plum and stones in separate groups"],['manual',"By hand","Hold a task and drag it"]];const s=sheet(`<h2>Task order</h2>${o.map(([k,n,x])=>`<button class="li" data-o="${k}"><span class="x">${n}<small>${x}</small></span>${S.set.sort==k?ic('check'):''}</button>`).join('')}`);s.b.onclick=e=>{const b=e.target.closest('[data-o]');if(b){S.set.sort=b.dataset.o;hap('tick');save();close(s);refresh()}}},
@@ -2842,8 +2850,8 @@ document.addEventListener('touchstart',e=>{if(e.touches.length>1){if(G&&G.m)gEnd
   if(tg.closest('#cal')){G={k:'cal',x,y};return}
   const pc=tg.closest('#pic')||tg.closest('#big');if(pc){G={k:'pic',x,y,dx:0,t0:performance.now()};return}
   if(tg.closest('#fab')&&N&&N.voice&&!$('#fab').classList.contains('off')){const g=G={k:'fab',x,y};g.h=setTimeout(()=>{if(G==g){g.m=1;hap('long');voice()}},430);return}
-  const r=tg.closest('.row'),dm0=r&&r.dataset.id=='demo';if(r&&(!dm0||tg.closest('.chk'))&&!r.classList.contains('doing')){const t=dm0?{pri:3,demo:1}:T(r.dataset.id);if(!t)return;G={k:'row',r,t,x,y,dx:0};const g=G;if(!t.done&&tg.closest('.chk')&&pressM()!='tap')g.h=setTimeout(()=>pressGo(g),130);
-    if(!t.done&&!tg.closest('.chk'))g.h=setTimeout(()=>{if(G==g&&!g.m)lift(g)},340)}},{passive:true});
+  const r=tg.closest('.row'),dm0=r&&r.dataset.id=='demo';if(r&&(!dm0||tg.closest('.chk'))&&!r.matches('.doing,.gone')){const t=dm0?{pri:3,demo:1}:T(r.dataset.id);if(!t)return;G={k:'row',r,t,x,y,dx:0};const g=G;if(!t.done&&tg.closest('.chk')&&pressM()!='tap')g.h=setTimeout(()=>pressGo(g),130);
+    if(!t.done&&!tg.closest('.chk,.rm'))g.h=setTimeout(()=>{if(G==g&&!g.m)lift(g)},340)}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!G)return;const p=e.touches[0],dx=p.clientX-G.x,dy=p.clientY-G.y;
   if(G.k=='fab'){if(Math.hypot(dx,dy)>14&&!G.m){clearTimeout(G.h);G=null}return}
   if(G.k=='row'){
