@@ -2402,13 +2402,8 @@ const sorter=()=>S.set.sort=='manual'?(a,b)=>a.ord-b.ord:S.set.sort=='pri'?(a,b)
 
 /* ───────── шаблоны ───────── */
 const chk=(t,act='toggle')=>`<button class="chk p${t.pri||0}" data-act="${act}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.title||'Шаг')}"><i></i><svg viewBox="0 0 26 26"><path pathLength="1" d="M7.2 13.6l4 4.2 7.6-9"/></svg></button>`;
-/* плетёная корзинка из бусин: рисуется один раз, крышка отдельно, чтобы приподниматься */
-const RMP={k:'d9694f',t:'d8b577',u:'bd9556',a:'c79f63',b:'8f6d3e',c:'aa8450',r:'6f5130'};
-function rmDraw(){const st=2.42,W=12.4,z=4,cv=(rows,h)=>{const c=document.createElement('canvas');c.width=W*st*z;c.height=h*st*z;const g=c.getContext('2d');g.scale(z,z);
-    rows.forEach(([y,r])=>[...r].forEach((k,x)=>{const p=RMP[k];if(!p)return;const X=(W/2+x-(r.length-1)/2)*st,Y=(y*.875+.6)*st,R=st*.485,q=g.createRadialGradient(X-R*.3,Y-R*.35,R*.1,X,Y,R),h=p.match(/../g).map(v=>parseInt(v,16)),m=(b,t)=>`rgb(${h.map(v=>v+(b-v)*t|0)})`;q.addColorStop(0,m(255,.2));q.addColorStop(.6,m(0,0));q.addColorStop(1,m(0,.34));g.fillStyle=q;g.beginPath();g.arc(X,Y,R,0,7);g.fill()}));return`url(${c.toDataURL()})`};
-  root.style.setProperty('--rl',cv([[0,'kk'],[1,'k k'],[2,'tttttttttt'],[3,'uuuuuuuuuuu']],4.2));
-  root.style.setProperty('--rb',cv([[0,'abcabcabca'],[1,'bcabcabca'],[2,'cabcabcabc'],[3,'abcabcabc'],[4,'bcabcabc'],[5,'cabcabcab'],[6,'abcabcab'],[7,'rrrrrrr']],7.4))}
-const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc('Удалить: '+t.title)}"><i><b></b></i></button>`;
+/* корзинка тонкой линией, крышка отдельно, чтобы открываться */
+const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc('Удалить: '+t.title)}"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="rl"><path d="M6 9.7h20M12.300 9.500V8a2.300 2.300 0 0 1 2.300-2.300h2.800A2.300 2.300 0 0 1 19.700 8v1.500"/></g><path d="M8.200 13.200l1 11a2.600 2.600 0 0 0 2.600 2.300h8.400a2.600 2.600 0 0 0 2.600-2.300l1-11M13.500 15.500l.4 7M18.500 15.500l-.4 7"/></svg></button>`;
 function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.subs.filter(s=>s.d).length;
   if(t.done&&o.doneDate)m.push(`<span>${cap(nice(day(t.doneAt)))}</span>`);
   if(!t.done&&t.date&&(o.date||late))m.push(`<span class="${late?'late':''}">${ic('calendar-days')}${nice(t.date)}</span>`);
@@ -2541,7 +2536,7 @@ const SWP=[['done','Выполнить'],['tomorrow','На завтра'],['date
 const SETS=[['lang','languages','Язык и время',LANGS[LNG]],['look','palette','Оформление','Тема, печать, картина, текст'],['wid','layout-dashboard','Виджеты','Картина и дела прямо на экране телефона'],['sound','volume-2','Звук и движение','Громкость, наборы, инструменты'],['tasks','list-checks','Дела и жесты','Как ставить печать, свайпы, ввод'],['plan','calendar-days','Имя и планы','Цель на день, неделя, запуск'],['notif','bell','Уведомления','Напоминания, утренний обзор'],['data','download','Данные','Копия, восстановление, очистка']];
 function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.find(x=>x[0]==k);
   const H=`<div class="top"><button class="ib back" data-act="back" aria-label="Назад">${ic('chevron-left')}</button><div class="h"><h1>${T0?T0[2]:'Настройки'}</h1></div></div>`;
-  if(!T0)return H+`<div class="grp">${SETS.filter(q=>q[0]!='wid'||N&&N.pin).map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?'В этой версии напоминания не приходят':k=='notif'&&!nt?'Выключены: напоминания не придут':d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Ханмару 4.2<small>Об авторах звуков и шрифтов</small></span>${ic('chevron-right','go')}</button>`;
+  if(!T0)return H+`<div class="grp">${SETS.filter(q=>q[0]!='wid'||N&&N.pin).map(([k,i,n,d])=>`<button class="li big1" data-act="setp" data-k="${k}"><span class="ico">${ic(i)}</span><span class="x">${n}<small>${k=='notif'&&NOREM?'В этой версии напоминания не приходят':k=='notif'&&!nt?'Выключены: напоминания не придут':d}</small></span>${ic('chevron-right','go')}</button>`).join('')}</div><button class="li" data-act="credits"><span class="x">Ханмару 4.3<small>Об авторах звуков и шрифтов</small></span>${ic('chevron-right','go')}</button>`;
   return H+({lang:()=>`<div class="grp"><button class="li" data-act="lang"><span class="x">Язык</span><span class="v set">${s.lang=='auto'?'Как в телефоне':LANGS[LNG]}</span></button>${opt('Время',seg('clock',[['auto','Авто'],['24','15:00'],['12','3:00 PM']]))}</div>`,look:()=>`<div class="demo"><div class="rows">${rowHTML({id:'demo',title:'Прижми квадрат и держи',pri:3,subs:[],time:'18:00',rem:0,date:add(NOW,1),list:'inbox'})}</div></div><div class="grp">${opt('Тема',thOpts())}
    ${opt('Цвет печати',`<div class="sws sl" data-seg="seal"><button class="chip${s.seal=='auto'?' on':''}" data-act="set" data-k="seal" data-v='"auto"'>Как в теме</button><i class="br"></i>${Object.keys(SEALS).map(k=>`<button class="ink${s.seal==k?' on':''}" style="--c:${SEALS[k][1]}" data-act="set" data-k="seal" data-v='"${k}"' aria-label="${SEALS[k][0]}"></button>`).join('')}</div>`)}
    ${opt('Знак на печати',`<div class="signs" data-seg="sign">${[...SIGNS,['own','своя']].map(([k,n])=>`<button class="${s.sign==k?'on':''}" data-act="set" data-k="sign" data-v='"${k}"'><span class="hk still" data-ink="s|44|${hsh(k)}|.8|${k=='own'?signOwn():k}"></span>${n}</button>`).join('')}</div>`)}
@@ -2915,7 +2910,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true)
 setInterval(()=>{if(document.hidden)return;if(iso(new Date())!=NOW)window.__resume();else if(TAB=='today'&&!pages.length&&!sheets.length&&!G&&Pic.id&&sceneId()!=Pic.id){save();refresh();ambSet(ambNow())}},20000);
 
 /* ───────── запуск ───────── */
-load();iosInit();look();rmDraw();root.lang=LNG;document.title='Ханмару';nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label','Разделы');$('#fab').setAttribute('aria-label','Добавить дело');
+load();iosInit();look();root.lang=LNG;document.title='Ханмару';nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label','Разделы');$('#fab').setAttribute('aria-label','Добавить дело');
 $('#nav').innerHTML=`<div id="ind"></div>`+[['today','torii','Сегодня'],['plan','calendar-days','Планы'],0,['zen','','Дзен'],['album','book-open','Альбом']].map(x=>x?`<button class="t" data-act="tab" data-t="${x[0]}">${x[1]?ic(x[1]):'<i class="zic"></i>'}${x[2]}</button>`:'<i></i>').join('');
 $('#fab').innerHTML=ic('plus');
 if(S.hello){if(S.set.start=='lists'){TAB='plan';PLV='lists'}else if(VIEW[S.set.start])TAB=S.set.start}

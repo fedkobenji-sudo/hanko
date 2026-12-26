@@ -2402,13 +2402,8 @@ const sorter=()=>S.set.sort=='manual'?(a,b)=>a.ord-b.ord:S.set.sort=='pri'?(a,b)
 
 /* ───────── шаблоны ───────── */
 const chk=(t,act='toggle')=>`<button class="chk p${t.pri||0}" data-act="${act}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.title||"Step")}"><i></i><svg viewBox="0 0 26 26"><path pathLength="1" d="M7.2 13.6l4 4.2 7.6-9"/></svg></button>`;
-/* плетёная корзинка из бусин: рисуется один раз, крышка отдельно, чтобы приподниматься */
-const RMP={k:'d9694f',t:'d8b577',u:'bd9556',a:'c79f63',b:'8f6d3e',c:'aa8450',r:'6f5130'};
-function rmDraw(){const st=2.42,W=12.4,z=4,cv=(rows,h)=>{const c=document.createElement('canvas');c.width=W*st*z;c.height=h*st*z;const g=c.getContext('2d');g.scale(z,z);
-    rows.forEach(([y,r])=>[...r].forEach((k,x)=>{const p=RMP[k];if(!p)return;const X=(W/2+x-(r.length-1)/2)*st,Y=(y*.875+.6)*st,R=st*.485,q=g.createRadialGradient(X-R*.3,Y-R*.35,R*.1,X,Y,R),h=p.match(/../g).map(v=>parseInt(v,16)),m=(b,t)=>`rgb(${h.map(v=>v+(b-v)*t|0)})`;q.addColorStop(0,m(255,.2));q.addColorStop(.6,m(0,0));q.addColorStop(1,m(0,.34));g.fillStyle=q;g.beginPath();g.arc(X,Y,R,0,7);g.fill()}));return`url(${c.toDataURL()})`};
-  root.style.setProperty('--rl',cv([[0,'kk'],[1,'k k'],[2,'tttttttttt'],[3,'uuuuuuuuuuu']],4.2));
-  root.style.setProperty('--rb',cv([[0,'abcabcabca'],[1,'bcabcabca'],[2,'cabcabcabc'],[3,'abcabcabc'],[4,'bcabcabc'],[5,'cabcabcab'],[6,'abcabcab'],[7,'rrrrrrr']],7.4))}
-const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc("Delete: "+t.title)}"><i><b></b></i></button>`;
+/* корзинка тонкой линией, крышка отдельно, чтобы открываться */
+const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc("Delete: "+t.title)}"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="rl"><path d="M6 9.7h20M12.300 9.500V8a2.300 2.300 0 0 1 2.300-2.300h2.800A2.300 2.300 0 0 1 19.700 8v1.500"/></g><path d="M8.200 13.200l1 11a2.600 2.600 0 0 0 2.600 2.300h8.400a2.600 2.600 0 0 0 2.600-2.300l1-11M13.500 15.500l.4 7M18.500 15.500l-.4 7"/></svg></button>`;
 function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.subs.filter(s=>s.d).length;
   if(t.done&&o.doneDate)m.push(`<span>${cap(nice(day(t.doneAt)))}</span>`);
   if(!t.done&&t.date&&(o.date||late))m.push(`<span class="${late?'late':''}">${ic('calendar-days')}${nice(t.date)}</span>`);
@@ -2916,7 +2911,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true)
 setInterval(()=>{if(document.hidden)return;if(iso(new Date())!=NOW)window.__resume();else if(TAB=='today'&&!pages.length&&!sheets.length&&!G&&Pic.id&&sceneId()!=Pic.id){save();refresh();ambSet(ambNow())}},20000);
 
 /* ───────── запуск ───────── */
-load();iosInit();look();rmDraw();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Sections");$('#fab').setAttribute('aria-label',"Add task");
+load();iosInit();look();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Sections");$('#fab').setAttribute('aria-label',"Add task");
 $('#nav').innerHTML=`<div id="ind"></div>`+[['today','torii',"Today"],['plan','calendar-days',"Plans"],0,['zen','',"Zen"],['album','book-open',"Album"]].map(x=>x?`<button class="t" data-act="tab" data-t="${x[0]}">${x[1]?ic(x[1]):'<i class="zic"></i>'}${x[2]}</button>`:'<i></i>').join('');
 $('#fab').innerHTML=ic('plus');
 if(S.hello){if(S.set.start=='lists'){TAB='plan';PLV='lists'}else if(VIEW[S.set.start])TAB=S.set.start}
