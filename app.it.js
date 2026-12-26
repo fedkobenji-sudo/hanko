@@ -2182,7 +2182,7 @@ function nextRep(t){let d=t.date||NOW,g=0;const day=t.rep.day||D(d).getDate();
   do d=st(d);while(d<=NOW&&g++<9000);return d}
 
 /* ───────── состояние ───────── */
-const DEF={lang:'auto',clock:'auto',theme:'evening',seal:'auto',th2:0,sign:'済',own:'',kana:false,shape:'sq',press:'both',scene:'auto',pool:'all',chg:'day',finale:'fin1',tone:'koto',loud:false,hand:'r',delb:true,build:'lr',shine:1,nav:'kalimba',fs:1,density:'mid',motion:true,sound:true,amb:false,vol:.75,vs:0,haptic:true,name:'',
+const DEF={lang:'auto',clock:'auto',theme:'evening',seal:'auto',th2:0,sign:'済',own:'',kana:false,shape:'sq',press:'both',scene:'auto',pool:'all',chg:'day',finale:'fin1',tone:'koto',loud:false,hand:'r',exq:false,delb:true,build:'lr',shine:1,nav:'kalimba',fs:1,density:'mid',motion:true,sound:true,amb:false,vol:.75,vs:0,haptic:true,name:'',
   right:'done',left:'date',sort:'smart',showDone:true,chain:false,goal:4,list:'inbox',week:1,start:'today',digest:null,rem:0,calm:'week',sky:'clock',wx:'',sitM:25,sitB:'bowl',sitP:'',sitQ:false,sitD:true,sp:'',lvT:0,lvS:0,lvB:0,lvA:0,lvF:0,bk:0};
 let S;
 const fresh=()=>({v:1,app:'hanko',hello:false,tasks:[],hist:{},days:{},built:{},fin:'',wx:null,sit:null,sits:{},mix:{},set:{...DEF},lists:[
@@ -2547,7 +2547,7 @@ function vSettings(p={}){const s=S.set,nt=N?nat('canNotify'):true,k=p.k,T0=SETS.
    ${tog('showDone',"Mostra completate")}${tog('chain',"Aggiungi in serie","La finestra resta aperta")}
    <button class="li" data-act="defList"><span class="x">Nuove attività in</span><span class="v set">${esc(L(s.list).name)}</span></button></div>`,plan:()=>`<div class="grp"><label class="li"><span class="x">Il tuo nome</span><input id="nm" class="v" maxlength="24" value="${esc(s.name)}" placeholder="Nome" enterkeyhint="done" autocomplete="off"></label><div class="li"><span class="x">Obiettivo giornaliero</span><span class="step"><button class="ib" data-act="goal" data-n="-1" aria-label="Meno">${ic('minus')}</button><b id="goal">${s.goal}</b><button class="ib" data-act="goal" data-n="1" aria-label="Più">${ic('plus')}</button></span></div>
    ${opt("La settimana inizia di",seg('week',[[1,"Lunedì"],[0,"Domenica"]]))}${opt("Apri all’avvio",seg('start',[['today',"Oggi"],['plan',"Agenda"],['lists',"Liste"]]))}</div>`,
-   notif:()=>NOREM?`<div class="grp"><div class="li">${ic('bell-off')}<span class="x">In questa versione i promemoria non arrivano</span></div></div>`:`<div class="grp">${nt?'':`<button class="li" data-act="notif">${ic('bell')}<span class="x">Notifiche disattivate<small>Senza, i promemoria non arrivano</small></span><span class="v set">Attiva</span></button>`}
+   notif:()=>NOREM?`<div class="grp"><div class="li">${ic('bell-off')}<span class="x">In questa versione i promemoria non arrivano</span></div></div>`:`<div class="grp">${nt?'':`<button class="li" data-act="notif">${ic('bell')}<span class="x">Notifiche disattivate<small>Senza, i promemoria non arrivano</small></span><span class="v set">Attiva</span></button>`}${nt&&inexact()?`<button class="li" data-act="exact">${ic('clock')}<span class="x">L’avviso può tardare<small>Consenti promemoria al minuto</small></span><span class="v set">Consenti</span></button>`:''}
    <button class="li" data-act="digest"><span class="x">Riepilogo mattutino<small>Quante attività oggi</small></span><span class="v set">${ht(s.digest)||"Disattivato"}</span></button>
    ${opt("Nuove attività con ora",seg('rem',REM.map(([v,n])=>[v,v==null?"Senza notifica":n])))}${opt("Suono della notifica",seg('tone',TONES))}${IOS?'':tog('loud',"Suona anche in silenzioso","Al volume della sveglia")}${N?`<button class="li" data-act="testN">${ic('bell')}<span class="x">Prova notifica<small>Arriva tra 5 secondi</small></span>${ic('chevron-right','go')}</button>`:''}</div>`,data:()=>`<div class="grp"><button class="li" data-act="export">${ic('download')}<span class="x">Salva backup<small>Attività e impostazioni in un file</small></span></button><button class="li" data-act="import">${ic('upload')}<span class="x">Ripristina backup</span></button>
    <button class="li" data-act="clearDone">${ic('eraser')}<span class="x">Cancella completate</span></button><button class="li bad" data-act="wipe">${ic('trash-2')}<span class="x">Elimina tutto</span></button></div>`})[k]()}
@@ -2681,7 +2681,10 @@ function addSave(){if(!A.q.title){hap('no');return}const o=addVal();mark();const
 function spot(id){const r=$(`.row[data-id="${id}"]`,topEl());if(!r)return false;const b=r.getBoundingClientRect();if(b.bottom>innerHeight-112||b.top<90)r.scrollIntoView({block:'center',behavior:S.set.motion?'smooth':'auto'});r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh');setTimeout(()=>r.classList.remove('fresh'),2200);return true}
 function showTask(id){const t=T(id);if(!t)return;while(pages.length)pop();if(TAB!='today')go('today');SEGT=t.done?'past':t.date==NOW||t.date&&t.date<NOW?'now':'next';refresh(false);$('#toast').classList.remove('on');setTimeout(()=>spot(id),120)}
 let askedN=false;
-function wantNotify(){if(N&&!askedN&&!nat('canNotify')){askedN=true;nat('askNotify')}}
+function wantNotify(){if(!N)return;if(nat('canNotify'))return exactAsk();if(!askedN){askedN=true;nat('askNotify')}}
+/* точное время: спросить один раз, человеческими словами, и только когда уже есть напоминание */
+const inexact=()=>!!(N&&N.canExact&&!nat('canExact'));
+function exactAsk(){if(!inexact()||S.set.exq||!S.tasks.some(t=>!t.done&&t.time&&(t.rem!=null||t.endN)))return;S.set.exq=true;save();setTimeout(()=>ask("Avvisarti al minuto?","Il telefono chiederà il permesso per sveglie e promemoria. Senza, l’avviso può arrivare in ritardo.",[["Consenti",'',()=>nat('askExact')]]),350)}
 
 /* голос: распознаёт системное окно Android, дату и время разбирает parse */
 const HRS={час:1,два:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,одиннадцать:11,двенадцать:12};
@@ -2802,7 +2805,7 @@ const ACT={
  addDate:()=>{$('#nt').blur();const o=addVal();const s=dateSheet(o,r=>{Object.assign(A.ov,r);drawAdd()},0,!!A.q.title);s.onclose=()=>setTimeout(()=>focus($('#nt')),200)},
  addTime:()=>{$('#nt').blur();const s=timeBox(addVal(),r=>{Object.assign(A.ov,r);drawAdd()},!!A.q.title);s.onclose=()=>setTimeout(()=>focus($('#nt')),200)},
  addBell:()=>{hap('tick');const q=$('#nt',A.s.b),f=document.activeElement==q,o=addVal();A.ov.rem=o.rem==null?S.set.rem??0:null;drawAdd();f&&q.focus({preventScroll:true});if(A.ov.rem!=null)wantNotify()},
- testN:()=>{if(!nat('canNotify')){nat('askNotify');return}nat('testNotify');toast("Arriva tra 5 secondi. Puoi ridurre l’app")},
+ exact:()=>nat('askExact'),testN:()=>{if(!nat('canNotify')){nat('askNotify');return}nat('testNotify');toast("Arriva tra 5 secondi. Puoi ridurre l’app")},
  addList:()=>{$('#nt').blur();const s=listSheet(addVal().list,k=>{A.ov.list=k;drawAdd();setTimeout(()=>focus($('#nt')),250)})},
  set:(b,d)=>{const v=JSON.parse(d.v),k=d.k;S.set[k]=v;hap('tick');$$('button',b.closest('[data-seg]')).forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)});save();
    if(k=='theme'||k=='seal')relook(...lastPt);else look();if(['sign','shape','kana','seal','theme'].includes(k))reSet();if(k=='build'){const p=pages[pages.length-1];if(p?.live){p.live.b.order(v);p.live.swap(p.k)}}if(k=='sp'){reSet();mxLive();if(v!='nature')snd('done')}if(k=='week')P.cur=P.sel;if(k=='tone')toneP(v);if(k=='finale'){if(v=='off'){try{finSrc&&finSrc.stop()}catch(e){}finSrc=null}else finPlay()}if(k=='nav'){nt(0,.4);nt(3,.4,.16);nt(7,.4,.32)}if(k=='shine'){Pic.full=true;Live.forEach(l=>{l.full=true;l.b.sw0=performance.now()});kick()}},
@@ -2901,12 +2904,12 @@ function drop(g){const ids=g.list.map(r=>r.dataset.id);let y=0;const o=[...g.lis
 window.__back=()=>{if(SIT.on&&!sheets.length&&!pages.length){sitBack();return true}if($('#tour')){tourEnd();return true}if($('#fin').className){$('#fin .btn')?.click();return true}if(sheets.length){close();return true}if(pages.length){pop();return true}if($('#hello'))return false;if(TAB!='today'){go('today');return true}return false};
 window.__insets=(t,b)=>{root.style.setProperty('--sat',t+'px');root.style.setProperty('--sab',b+'px');if(SIT.on)sitLay()};
 window.__theme=()=>{look();refresh(false)};
-window.__perm=()=>{reSet();save()};
+window.__perm=()=>{reSet();save();if(nat('canNotify'))exactAsk()};
 window.__msg=m=>toast(m);
 window.__import=txt=>{let x=null;try{x=clean(JSON.parse(txt))}catch(e){}if(!x)return toast("Non è un backup di Hanmaru");ask("Ripristinare il backup?",`Il file contiene ${dela(x.tasks.length)}. I dati attuali verranno sostituiti.`,[["Ripristina",'',()=>{x.hello=true;S=x;snap=null;look();save(true);while(pages.length)pop();refresh(false);toast("Dati ripristinati")}]])};
 function drain(){let q=[];try{q=JSON.parse(nat('drain')||'[]')}catch(e){}let c=false;for(const x of q){const t=T(x.id);if(t&&!t.done&&(!x.d||!t.rep||x.d==t.date)){finish(t,x.at);c=true}}return c}
 function intent(){let i=null;try{i=JSON.parse(nat('intent')||'null')}catch(e){}if(!i||!S.hello)return;while(sheets.length)close();if(i.share)addSheet(i.share.replace(/\s+/g,' ').trim().slice(0,400));else if(i.zen){while(pages.length)pop();go('zen')}else if(i.voice)voice();else if(i.add)addSheet();else if(i.open&&T(i.open))taskSheet(i.open)}
-window.__resume=()=>{const n=iso(new Date()),c=drain(),ch=n!=NOW;if(ch){if(P.sel==NOW)P={sel:n,cur:n};NOW=n}if(c||ch){save();if(!sheets.length&&!G)refresh(!ch)}else sync();intent()};
+window.__resume=()=>{reSet();const n=iso(new Date()),c=drain(),ch=n!=NOW;if(ch){if(P.sel==NOW)P={sel:n,cur:n};NOW=n}if(c||ch){save();if(!sheets.length&&!G)refresh(!ch)}else sync();intent()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true);if(!hush())return;ambStop(.3);clearTimeout(AMB.sus);AMB.sus=setTimeout(()=>hush()&&AC?.suspend(),700)}else{clearTimeout(AMB.sus);AC?.resume();window.__resume();kick();stKick();skyTick();if(SIT.on)sitVis();else if(S.hello)ambSet(ambNow())}});
 setInterval(()=>{if(document.hidden)return;if(iso(new Date())!=NOW)window.__resume();else if(TAB=='today'&&!pages.length&&!sheets.length&&!G&&Pic.id&&sceneId()!=Pic.id){save();refresh();ambSet(ambNow())}},20000);
 
