@@ -2276,7 +2276,7 @@ function ply(k,v=1,at=0,rate=1){const b=BUF[k];if(!b||!S.set.sound||document.hid
 /* бамбук и дверь не поют гамму: они лишь чуть меняют высоту, а дверь ещё и звучит один раз вместо трёх нот подряд */
 const NTK={bamb:.42,shoji:.16},nt=(semi,v,at=0)=>{const n=S.set.nav;n!='off'&&!(n=='shoji'&&at)&&ply('n_'+n,v,at,2**(semi*(NTK[n]||1)/12))};
 function snd(k,x=0){if(k=='done'){ply('wood',.9);ply('taiko',.5,0,1.15);const n=(doneOn(NOW).length-1)%11;ply('koto'+n,.75,.13);if(x==3)ply('koto'+Math.min(10,n+2),.55,.24)}
-  else if(k=='del'){[2,0,3,1,2,0].forEach((b,i)=>ply('bead'+b,.42-.05*i,.03+i*.062,1-.07*i))}else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
+  else if(k=='del'){[2,0,3,1,2,0].forEach((b,i)=>ply('bead'+b,.24+.035*i,.2+i*.075,1.05-.06*i));ply('wood',.16,.78,1.5)}else if(k=='undo'){ply('koto2',.4);ply('koto0',.4,.1)}else if(k=='add'){nt(7,.42);nt(12,.42,.1);nt(15,.34,.2)}else if(k=='new'){nt(3,.34);nt(10,.34,.085)}else if(k=='tab')nt([0,3,7,10][x]||0,.4);else if(k=='soft')nt(0,.24);else if(k=='step')nt(x>0?7:3,.3);else if(k=='tick')ply('wood',.22,0,1.7);
   else if(k=='fin')finPlay()}
 /* частицы */
 const fxSize=(c,d)=>{const w=innerWidth*d|0,h=innerHeight*d|0;if(c.width!=w||c.height!=h){c.width=w;c.height=h}};
@@ -2287,7 +2287,7 @@ function burst(x,y,col,n=14,kind){if(!S.set.motion||false)return;const c=$('#fx'
     FX.p.push({x,y,vx:Math.cos(a)*v*1.25,vy:Math.sin(a)*v-(conf?2.6:.8),r:conf?3+Math.random()*3:1.2+Math.random()*3.4,l:1,d:conf?.014:.026+Math.random()*.014,c:conf?cols[i%5]:col,conf,a,w:(Math.random()-.5)*.3})}
   fxRun()}
 function fxRun(){const c=$('#fx'),dpr=Math.min(devicePixelRatio||1,2.5);fxSize(c,dpr);if(!FX.on){FX.on=true;let last=performance.now();const g=c.getContext('2d');const f=now=>{const k=Math.min((now-last)/16.7,3);last=now;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
-    FX.p=FX.p.filter(p=>p.l>0);for(const p of FX.p){if(p.fly){if(now<p.t0)continue;const u=Math.min(1,(now-p.t0)/p.d),e=u*u*(3-2*u),m=1-e,X=m*m*p.x0+2*m*e*p.cx+e*e*p.x1,Y=m*m*p.y0+2*m*e*p.cy+e*e*p.y1;g.globalAlpha=Math.min(1,u*5);g.fillStyle=p.c;g.beginPath();g.arc(X,Y,p.r*(1.7-.5*u),0,7);g.fill();g.globalAlpha=Math.min(.9,u*3);g.fillStyle='#FFFBEA';g.beginPath();g.arc(X-p.r*.2,Y-p.r*.2,p.r*(.3+.25*sn(now*.02+p.d)),0,7);g.fill();if(u>=1)p.l=0;continue}g.globalAlpha=1;p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=(p.conf?.13:.1)*k;p.vx*=.97;p.l-=p.d*k;p.a+=p.w*k;const l=Math.max(p.l,0);g.fillStyle=p.c;
+    FX.p=FX.p.filter(p=>p.l>0);for(const p of FX.p){if(p.fly){if(now<p.t0)continue;const u=Math.min(1,(now-p.t0)/p.d),e=u*u*(3-2*u),m=1-e,X=m*m*p.x0+2*m*e*p.cx+e*e*p.x1,Y=m*m*p.y0+2*m*e*p.cy+e*e*p.y1;g.globalAlpha=Math.min(1,u*5);g.fillStyle=p.c;g.beginPath();g.arc(X,Y,p.r*(1.7-.5*u),0,7);g.fill();if(p.mt){if(u>=1)p.l=0;continue}g.globalAlpha=Math.min(.9,u*3);g.fillStyle='#FFFBEA';g.beginPath();g.arc(X-p.r*.2,Y-p.r*.2,p.r*(.3+.25*sn(now*.02+p.d)),0,7);g.fill();if(u>=1)p.l=0;continue}g.globalAlpha=1;p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=(p.conf?.13:.1)*k;p.vx*=.97;p.l-=p.d*k;p.a+=p.w*k;const l=Math.max(p.l,0);g.fillStyle=p.c;
       if(p.conf){g.save();g.globalAlpha=Math.min(1,l*2.5);g.translate(p.x,p.y);g.rotate(p.a);g.beginPath();g.ellipse(0,0,p.r*1.3,p.r*.75,0,0,7);g.fill();g.restore()}
       else{g.beginPath();g.arc(p.x,p.y,p.r*Math.sqrt(l),0,7);g.fill()}}
     g.globalAlpha=1;if(FX.p.length)requestAnimationFrame(f);else{FX.on=false;g.clearRect(0,0,innerWidth,innerHeight)}};requestAnimationFrame(f)}}
@@ -2402,8 +2402,13 @@ const sorter=()=>S.set.sort=='manual'?(a,b)=>a.ord-b.ord:S.set.sort=='pri'?(a,b)
 
 /* ───────── шаблоны ───────── */
 const chk=(t,act='toggle')=>`<button class="chk p${t.pri||0}" data-act="${act}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.title||"Passo")}"><i></i><svg viewBox="0 0 26 26"><path pathLength="1" d="M7.2 13.6l4 4.2 7.6-9"/></svg></button>`;
-/* корзинка с тремя бусинами: крышка приподнимается под пальцем */
-const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc("Elimina: "+t.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rl"><path d="M4.2 6.9h15.6M9.3 6.7V5.4c0-.9.7-1.6 1.6-1.6h2.2c.9 0 1.6.7 1.6 1.6v1.3"/></g><path d="M6 9.6l.7 8.9c.1 1.1 1 1.9 2.1 1.9h6.4c1.1 0 2-.8 2.1-1.9l.7-8.9"/><g class="rb"><circle cx="10.2" cy="17" r="1.6"/><circle cx="13.8" cy="17" r="1.6"/><circle cx="12" cy="13.9" r="1.6"/></g></svg></button>`;
+/* плетёная корзинка из бусин: рисуется один раз, крышка отдельно, чтобы приподниматься */
+const RMP={k:'d9694f',t:'d8b577',u:'bd9556',a:'c79f63',b:'8f6d3e',c:'aa8450',r:'6f5130'};
+function rmDraw(){const st=2.42,W=12.4,z=4,cv=(rows,h)=>{const c=document.createElement('canvas');c.width=W*st*z;c.height=h*st*z;const g=c.getContext('2d');g.scale(z,z);
+    rows.forEach(([y,r])=>[...r].forEach((k,x)=>{const p=RMP[k];if(!p)return;const X=(W/2+x-(r.length-1)/2)*st,Y=(y*.875+.6)*st,R=st*.485,q=g.createRadialGradient(X-R*.3,Y-R*.35,R*.1,X,Y,R),h=p.match(/../g).map(v=>parseInt(v,16)),m=(b,t)=>`rgb(${h.map(v=>v+(b-v)*t|0)})`;q.addColorStop(0,m(255,.2));q.addColorStop(.6,m(0,0));q.addColorStop(1,m(0,.34));g.fillStyle=q;g.beginPath();g.arc(X,Y,R,0,7);g.fill()}));return`url(${c.toDataURL()})`};
+  root.style.setProperty('--rl',cv([[0,'kk'],[1,'k k'],[2,'tttttttttt'],[3,'uuuuuuuuuuu']],4.2));
+  root.style.setProperty('--rb',cv([[0,'abcabcabca'],[1,'bcabcabca'],[2,'cabcabcabc'],[3,'abcabcabc'],[4,'bcabcabc'],[5,'cabcabcab'],[6,'abcabcab'],[7,'rrrrrrr']],7.4))}
+const RMB=t=>`<button class="rm" data-act="rmv" aria-label="${esc("Elimina: "+t.title)}"><i><b></b></i></button>`;
 function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.subs.filter(s=>s.d).length;
   if(t.done&&o.doneDate)m.push(`<span>${cap(nice(day(t.doneAt)))}</span>`);
   if(!t.done&&t.date&&(o.date||late))m.push(`<span class="${late?'late':''}">${ic('calendar-days')}${nice(t.date)}</span>`);
@@ -2412,7 +2417,8 @@ function rowHTML(t,o={},i=0){const m=[],late=!t.done&&t.date&&t.date<NOW,sd=t.su
   if(t.subs.length)m.push(`<span>${ic('list-checks')}${sd} di ${t.subs.length}</span>`);
   if(t.note)m.push(`<span aria-label="Ha una nota">${ic('text')}</span>`);
   if(!o.noList&&t.list!='inbox')m.push(`<span><i class="dot" style="--c:${L(t.list).color}"></i>${esc(L(t.list).name)}</span>`);
-  return`<div class="row${t.done?' done':''}" data-id="${t.id}" data-key="${t.id}" style="--n:${Math.min(i,14)}"><div class="rowin p${t.pri}">${chk(t)}${S.set.delb&&t.id!='demo'?RMB(t):''}<button class="body" data-act="open"><span class="ttl"><span class="st">${esc(t.title)}</span></span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button>${t.done?hkH(t):pm(t.pri)}</div></div>`}
+  const rb=S.set.delb&&t.id!='demo';
+  return`<div class="row${t.done?' done':''}${rb?' hb':''}" data-id="${t.id}" data-key="${t.id}" style="--n:${Math.min(i,14)}"><div class="rowin p${t.pri}">${chk(t)}<button class="body" data-act="open"><span class="ttl"><span class="st">${esc(t.title)}</span></span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button>${t.done?hkH(t):pm(t.pri)}</div>${rb?RMB(t):''}</div>`}
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let cnt=0;
 const rows=(l,o)=>`<div class="rows">${l.map(t=>rowHTML(t,o,cnt++)).join('')}</div>`;
@@ -2601,11 +2607,11 @@ const resolve=v=>getComputedStyle(root).getPropertyValue(v).trim();
 const sgOn=b=>$$('button',b.parentElement).forEach(x=>x.classList.toggle('on',x==b));
 function restore(t){mark();const p1=dayP(),d=day(t.doneAt);if(S.hist[d]){S.hist[d]--;if(!S.hist[d])delete S.hist[d]}t.done=false;t.doneAt=0;delete t.ink;if(d==NOW){const l=dayLeft().length,n=doneR().length;S.pr={d,p:!n?0:l<2?n/(n+1):Math.max(0,Math.min(1,(p1*l-1)/(l-1)))}}snd('undo');hap('tick');save();refresh()}
 function toggle(t,row){if(row?.classList.contains('doing')){undo();return}t.done?restore(t):complete(t,row)}
-function del(t,row){mark();S.tasks=S.tasks.filter(x=>x!=t);hap('tick');const a=row&&S.set.motion;snd('del');save();a?crumble(row,t.pri):refresh();toast("Attività eliminata",true);if(a)later(560)}
-/* дело рассыпается на бусины: край карточки тает от кнопки, вдоль него падают бусины */
-function crumble(row,pri){const c=$('.rowin',row),q=c.getBoundingClientRect(),th=S.set.hand=='r',b=$('.rm',row).getBoundingClientRect(),x0=th?b.right+6:b.left-6,W=th?x0-q.left:q.right-x0,cs=[resolve('--ink2'),resolve('--ink3'),resolve('--sf2'),resolve('--a'),pri?resolve('--p'+pri):resolve('--ink2')],t0=performance.now(),D=430;
-  row.classList.add('gone');c.style.setProperty('--gx',th?'100%':'0%');let n=0;const N=Math.min(130,Math.round(W/2.4));
-  const f=now=>{const u=Math.min(1,(now-t0)/D),e=u*(1.6-.6*u);for(;n<N*e;n++){const x=x0+(th?-1:1)*W*(n/N),y=q.top+5+Math.random()*(q.height-10);FX.p.push({x,y,vx:(th?.5:-.5)+(Math.random()-.5)*1.5,vy:-.9-Math.random()*1.5,r:1.9+Math.random()*1.5,l:1,d:.017+Math.random()*.012,c:cs[n%7<3?0:n%7<5?1:n%7<6?4:3],a:0,w:0})}
+function del(t,row){mark();S.tasks=S.tasks.filter(x=>x!=t);hap('tick');const a=row&&S.set.motion;snd('del');save();a?crumble(row,t.pri):refresh();toast("Attività eliminata",true);if(a)later(900)}
+/* дело рассыпается на бусины, и они по дуге ссыпаются в корзинку */
+function crumble(row,pri){const c=$('.rowin',row),q=c.getBoundingClientRect(),th=S.set.hand=='r',b=$('.rm',row)?.getBoundingClientRect();if(!b)return;
+  const bx=b.left+b.width/2,by=b.top+b.height/2-2,x0=th?q.right:q.left,W=q.width,cs=[resolve('--ink2'),resolve('--ink3'),resolve('--a'),pri?resolve('--p'+pri):resolve('--ink2')],t0=performance.now(),D=400;row.classList.add('gone');let n=0;const N=Math.min(120,Math.round(W/2.6));
+  const f=now=>{const u=Math.min(1,(now-t0)/D);for(;n<N*u;n++){const x=x0+(th?-1:1)*W*(n/N),y=q.top+6+Math.random()*(q.height-12);FX.p.push({fly:1,mt:1,l:1,t0:now,d:250+Math.abs(x-bx)*.55+Math.random()*90,x0:x,y0:y,cx:x+(bx-x)*(.35+Math.random()*.25),cy:by-26-Math.random()*(18+Math.abs(x-bx)*.16),x1:bx+(Math.random()-.5)*9,y1:by+(Math.random()-.5)*3,r:1.5+Math.random()*.9,c:cs[n%7<3?0:n%7<5?1:n%7<6?3:2]})}
     fxRun();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function finale(n){const f=$('#fin'),id=sceneId();$('#toast').classList.remove('on');f.innerHTML=`<div class="fpic"></div><span class="hk date" aria-hidden="true"></span><div class="ft"><b>Giorno <i>completo</i></b><span>Fatto: ${dela(n)}. «${SC(id).name}» è completa.</span></div><button class="btn w">${S.built[NOW]?"Metti nell’album":"Costruisci una casa sulla via"}</button>`;f.className='on';inkPut($('.hk.date',f),'g',112,hsh(NOW),.9,goldT(NOW));
   const l=liveIn($('.fpic',f),id,1,Math.min($('#app').offsetWidth,560),{wait:350,lv:1});snd('fin');const o=innerWidth/2;setTimeout(()=>{if(f.className!='on')return;f.classList.add('hit');setTimeout(()=>{if(f.className.includes('on')){bz(45,255);ply('taiko',.9);ply('koto10',.5,.12);burst(innerWidth-82,$('.fpic',f).getBoundingClientRect().bottom+10,'#E9BC55',26)}},S.set.motion?210:0)},1650);
@@ -2910,7 +2916,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true)
 setInterval(()=>{if(document.hidden)return;if(iso(new Date())!=NOW)window.__resume();else if(TAB=='today'&&!pages.length&&!sheets.length&&!G&&Pic.id&&sceneId()!=Pic.id){save();refresh();ambSet(ambNow())}},20000);
 
 /* ───────── запуск ───────── */
-load();iosInit();look();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Sezioni");$('#fab').setAttribute('aria-label',"Aggiungi attività");
+load();iosInit();look();rmDraw();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Sezioni");$('#fab').setAttribute('aria-label',"Aggiungi attività");
 $('#nav').innerHTML=`<div id="ind"></div>`+[['today','torii',"Oggi"],['plan','calendar-days',"Agenda"],0,['zen','',"Zen"],['album','book-open',"Album"]].map(x=>x?`<button class="t" data-act="tab" data-t="${x[0]}">${x[1]?ic(x[1]):'<i class="zic"></i>'}${x[2]}</button>`:'<i></i>').join('');
 $('#fab').innerHTML=ic('plus');
 if(S.hello){if(S.set.start=='lists'){TAB='plan';PLV='lists'}else if(VIEW[S.set.start])TAB=S.set.start}
