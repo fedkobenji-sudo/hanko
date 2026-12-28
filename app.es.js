@@ -2125,7 +2125,7 @@ const W64=c=>c.toDataURL('image/jpeg',.86).split(',')[1];
 let wT=0,wHave={};
 const wOk=k=>wHave[k]||(wHave[k]=!!(N.whas&&nat('whas',k)));
 function wMake(id){const k=wKey(id);if(wOk(k))return k;const f=wDraw(id,1),e=wDraw(id,0),b=f.b;let o='';for(let i=0;i<b.n;i++)o+=String.fromCharCode(Math.min(254,b.ord[i]*255|0));nat('wpic',k,W64(f.c),W64(e.c),JSON.stringify({c:b.cols,r:b.rows,st:b.step/b.w,o:btoa(o)}));wHave[k]=1;return k}
-function wState(ks){const l=dayLeft(),ids=new Set(l.map(t=>t.id)),n=doneR().length,d=doneR();return{v:2,dark:true,accent:accent(),on:thm()[3],bg:wHex(wVar('--bg')),day:NOW,n,p:dayP(),lateOk:!d.some(t=>!t.date||t.date>=NOW),pic:ks?ks[0]:'',name:ks?wN[0]:cap(SC(sceneId()).name),next:{day:add(NOW,1),pic:ks?ks[1]||'':'',name:ks?wN[1]||'':cap(SC(wNext()).name)},sit:S.set.sitM||0,
+function wState(ks){const l=dayLeft(),ids=new Set(l.map(t=>t.id)),n=doneR().length,d=doneR();return{v:2,dark:true,accent:accent(),on:thm()[3],bg:wHex(wVar('--bg')),day:NOW,n,p:viewP(),lateOk:!d.some(t=>!t.date||t.date>=NOW),pic:ks?ks[0]:'',name:ks?wN[0]:cap(SC(sceneId()).name),next:{day:add(NOW,1),p:ownOn()&&S.own.k=='pin'?1:0,pic:ks?ks[1]||'':'',name:ks?wN[1]||'':cap(SC(wNext()).name)},sit:S.set.sitM||0,
   tasks:open().filter(t=>t.date).sort(smart).slice(0,60).map(t=>({id:t.id,t:t.title,d:t.date,h:tSpan(t),p:t.pri}))}}
 /* картинки готовятся заранее, даже когда виджета ещё нет: поставил, и картина уже на месте. Имя хранится рядом с картинкой, чтобы они не разошлись */
 let wK=null,wN=[];
@@ -2141,7 +2141,7 @@ function wMock(k){const l=dayLeft().slice().sort(smart),dm=[["Regar el bonsái",
   return`<div class="wg g${k}" aria-hidden="true">`+({WPic:()=>im+cp(nm,`${n} de ${t}`),WMix:()=>`<div class="wh">${im}${cp(nm,`${n} de ${t}`)}</div><div class="wl">${T.map(x=>wRow(...x)).join('')}</div>`,Widget:()=>`<div class="wt"><b>${`Hoy: ${T.length}`}</b>${wPl()}</div><div class="wl">${T.map(x=>wRow(...x)).join('')}</div>`,
    WNext:()=>`<div class="w1"><small>${T[1][1]||"Hoy"}</small>${pm(4,40)}</div><b class="w2">${esc(T[1][0])}</b><span class="w3">Listo</span>`,WBar:()=>`${wPl()}<b>Nueva tarea</b><span class="wq">${ic('mic')}</span><i class="zic"></i>`,WZen:()=>`<i class="zic"></i><b>Zen</b><small>${S.set.sitM?`${S.set.sitM} min`:"Sin límite"}</small>`})[k]()+'</div>'}
 const vWid=()=>`<p class="sby wtop">Toca Añadir y el teléfono te ofrecerá un sitio. Luego puedes cambiar el tamaño: mantén pulsado el widget y arrastra el borde.</p>${WIDS.map(([k,n,d])=>`<div class="wcard">${wMock(k)}<div class="wn"><span class="x">${n}<small>${d}</small></span><button class="chip" data-act="wpin" data-k="${k}">${ic('plus')}Añadir</button></div></div>`).join('')}<p class="sby">¿No pasó nada? Mantén pulsado un hueco de la pantalla de inicio, elige Widgets y busca Hanmaru.</p>`;
-function wHyd(el){const l=$$('[data-wim]',el);if(!l.length)return;setTimeout(()=>{const c=wDraw(sceneId(),Math.max(.34,dayP())).c;l.forEach((e,i)=>{const x=i?document.createElement('canvas'):c;if(i){x.width=c.width;x.height=c.height;x.getContext('2d').drawImage(c,0,0)}e.append(x)})},260)}
+function wHyd(el){const l=$$('[data-wim]',el);if(!l.length)return;setTimeout(()=>{const c=wDraw(sceneId(),Math.max(.34,viewP())).c;l.forEach((e,i)=>{const x=i?document.createElement('canvas'):c;if(i){x.width=c.width;x.height=c.height;x.getContext('2d').drawImage(c,0,0)}e.append(x)})},260)}
 
 'use strict';
 /* ───────── основа ───────── */
@@ -2218,7 +2218,7 @@ function clean(x){ // принимает только корректные да�
   const dr=q=>({s:SCM[q.s].id,n:Math.min(+q.n||0,+q.t),t:+q.t,...(q.p>=0&&q.p<=1?{p:+q.p}:{})}),okR=q=>q&&SCM[q.s]&&q.t>0,xs=a=>(Array.isArray(a)?a:[]).filter(okR).slice(0,40);
   const days={};for(const k in x.days||{}){const q=x.days[k];if(okDate(k)&&okR(q)){days[k]=dr(q);const l=xs(q.x).map(dr);if(l.length)days[k].x=l}}
   const rd=x.rd&&okDate(x.rd.d)&&SCM[x.rd.s]?{d:x.rd.d,s:SCM[x.rd.s].id,at:+x.rd.at||0,x:xs(x.rd.x).map(q=>({...dr(q),at:+q.at||0}))}:null;if(!has.has(set.list))set.list='inbox';if(!/^\d\d:\d\d$/.test(set.digest||''))set.digest=null;
-  return{v:1,app:'hanko',hello:!!x.hello,seen:+x.seen||0,fin:String(x.fin||''),pick:x.pick&&SCM[x.pick.s]?{k:String(x.pick.k),s:SCM[x.pick.s].id}:null,pr:x.pr&&okDate(x.pr.d)&&x.pr.p>=0&&x.pr.p<=1?{d:x.pr.d,p:+x.pr.p}:null,rd,tasks,lists,hist,days,sit:x.sit&&SCM[x.sit.id]&&x.sit.end>=0?{id:x.sit.id,end:+x.sit.end,full:+x.sit.full||0,dur:+x.sit.dur||0,at:+x.sit.at||0}:null,sits:Object.fromEntries(Object.entries(x.sits||{}).filter(([k,v])=>okDate(k)&&v>0).map(([k,v])=>[k,Math.round(v)])),built:Object.fromEntries(Object.keys(x.built||{}).filter(okDate).map(k=>[k,1])),mix,set}}
+  return{v:1,app:'hanko',hello:!!x.hello,seen:+x.seen||0,fin:String(x.fin||''),pick:x.pick&&SCM[x.pick.s]?{k:String(x.pick.k),s:SCM[x.pick.s].id}:null,own:!('own'in x)?'?':x.own&&SCM[x.own.s]?{s:SCM[x.own.s].id,k:String(x.own.k)}:null,pr:x.pr&&okDate(x.pr.d)&&x.pr.p>=0&&x.pr.p<=1?{d:x.pr.d,p:+x.pr.p}:null,rd,tasks,lists,hist,days,sit:x.sit&&SCM[x.sit.id]&&x.sit.end>=0?{id:x.sit.id,end:+x.sit.end,full:+x.sit.full||0,dur:+x.sit.dur||0,at:+x.sit.at||0}:null,sits:Object.fromEntries(Object.entries(x.sits||{}).filter(([k,v])=>okDate(k)&&v>0).map(([k,v])=>[k,Math.round(v)])),built:Object.fromEntries(Object.keys(x.built||{}).filter(okDate).map(k=>[k,1])),mix,set}}
 function load(){let r=null;try{r=N?N.load():localStorage.getItem('hanko')}catch(e){}
   try{S=r&&clean(JSON.parse(r))}catch(e){}S=S||fresh();if(!r&&LNG=='en'&&/-(US|CA)$/i.test(EN))S.set.week=0}
 let svT;
@@ -2238,13 +2238,21 @@ const fullD=r=>r.p!=null?r.p>=.999:r.n>=r.t,partD=r=>r.p??r.n/r.t;
 /* какая картина сейчас: выбранная рукой, закреплённая или следующая по кругу */
 const slot=()=>{const h=new Date().getHours(),n=S.set.pool=='time'?(h>=20||h<6?'n':'d'):'',q=S.set.chg=='h3'?h/3|0:'';return{k:NOW+'/'+q+n,p:n=='n'?'night':n=='d'?'day':S.set.pool,i:diff(NOW,'2026-01-01')*(S.set.chg=='h3'?8:1)+(q||0)}};
 const sceneId=()=>{const o=slot();return S.pick&&S.pick.k==o.k?S.pick.s:S.set.scene!='auto'?S.set.scene:turn(poolOf(o.p),o.i)};
-function pickScene(id){if(S.set.scene=='auto')S.pick={k:slot().k,s:id};else{S.set.scene=id;S.pick=null}}
+/* собранные когда-либо картины. Поставленная рукой собранная картина сразу целая (S.own), пока её не сменили или не нажали «Собрать заново».
+   Доля дня dayP при этом считается как обычно: альбом, улица и дела от показа не зависят. Пришедшая сама картина дня собирается с нуля */
+const pGot=()=>{const g=new Set,a=q=>{if(q&&fullD(q))g.add(q.s)};for(const k in S.days){a(S.days[k]);(S.days[k].x||[]).forEach(a)}((S.rd||{}).x||[]).forEach(a);return g};
+const ownK=()=>S.set.scene=='auto'?slot().k:'pin',ownOn=()=>!!S.own&&S.own.k==ownK()&&S.own.s==sceneId(),viewP=()=>ownOn()?1:dayP();
+const setOwn=on=>{const s=sceneId();S.own=on&&pGot().has(s)?{s,k:ownK()}:null};
+function pickScene(id){if(S.set.scene=='auto')S.pick={k:slot().k,s:id};else{S.set.scene=id;S.pick=null}setOwn(true)}
+/* до 4.7 приложение этого не помнило: картина, уже выбранная рукой, получает отметку при первом запуске */
+function ownInit(){if(S.own!=='?')return;const h=S.pick&&S.pick.k==slot().k||S.set.scene!='auto'&&!dayP();S.own=null;if(h)setOwn(true)}
 function nextScene(n){const l=poolOf(slot().p),c=sceneId();let id,i=l.findIndex(s=>s.id==c),j=0;let k=Math.max(1,Math.round(l.length*.382));while(gcd(k,l.length)>1)k++;id=l[(((i<0?0:i)+n*k)%l.length+l.length)%l.length].id;pickScene(id);save();hap('tick');snd('step',n);
   const p=pages.find(p=>p.t=='scene');if(p)showScene(p);refresh();ambSet(ambNow());if(!p)toast(SC(id).name)}
-function showScene(p){p.k=sceneId();const s=SC(p.k);p.whole=false;p.live.swap(p.k,dayP());picSt(p);$('#snm',p.el).textContent=s.name;$('#abt',p.el).textContent=abt(p.k);$$('.thb',p.el).forEach(x=>x.classList.toggle('on',x.dataset.k==p.k));$('#ambc',p.el).innerHTML=ic(S.set.amb?'volume-2':'volume-x')+"Sonidos";$('#shr',p.el).textContent=hearLine(lvId(p.k));$('#zbt',p.el).innerHTML=zBtn(p.k)}
+function showScene(p){p.k=sceneId();const s=SC(p.k);p.whole=false;p.live.swap(p.k,viewP());picSt(p);$('#snm',p.el).textContent=s.name;$('#abt',p.el).textContent=abt(p.k);$$('.thb',p.el).forEach(x=>x.classList.toggle('on',x.dataset.k==p.k));$('#ambc',p.el).innerHTML=ic(S.set.amb?'volume-2':'volume-x')+"Sonidos";$('#shr',p.el).textContent=hearLine(lvId(p.k));$('#zbt',p.el).innerHTML=zBtn(p.k)}
 /* на странице картины видно, сколько собрано на самом деле. Целиком она показывается только по кнопке */
 const pctH=p=>p<=0?"Aún sin formar":p>=.999?"Completa":`Formada al ${Math.min(99,Math.max(1,Math.round(p*100)))} %`;
-function picSt(p){const v=dayP(),e=$('#pst',p.el);$('b',e).textContent=p.whole?"Así quedará":pctH(v);$('button',e).textContent=p.whole?"Como está":"Ver completa";$('button',e).hidden=v>=.999}
+function picSt(p){const o=ownOn(),v=dayP(),full=v>=.999,g=!o&&!full&&pGot().has(p.k),e=$('#pst',p.el),b=$('button',e);$('b',e).textContent=p.whole?"Así quedará":o||full?"Completa":g?v>0?`Se arma de nuevo: ${Math.min(99,Math.max(1,Math.round(v*100)))} %`:"Se arma de nuevo":pctH(v);
+  b.textContent=p.whole?"Como está":o?"Empezar de nuevo":g?"Ver completo":"Ver completa";b.hidden=!o&&full||o&&full;e.classList.toggle('ok',o||full)}
 /* Собранная картина уходит в альбом, а новая, выбранная после неё, начинается с пустых бусин.
    Недособранная при смене передаёт свою долю новой: сделанное сегодня не пропадает. S.rd = {день, картина, с какого времени, собранные раньше} */
 function round(){const s=sceneId();let r=S.rd;if(!r||r.d!=NOW)r=S.rd={d:NOW,s:(S.days[NOW]||{}).s||s,at:0,x:[]};if(r.s==s)return;
@@ -2308,7 +2316,7 @@ function fxRun(){const c=$('#fx'),dpr=Math.min(devicePixelRatio||1,FX.sl>1?1.6:2
 const Live=[]; // холсты, которые сейчас оживают
 const Pic={b:null,id:null,full:true,
   size(){const w=Math.min($('#app').offsetWidth,560),h=Math.round(w*SH/SW);if(!this.b||this.b.w!=w){this.b=new Beads(w,h,w/85,{dir:S.set.build});this.id=null;this.b.keep=true;this.full=true}return this.b},
-  frac:dayP,
+  frac:viewP,
   mount(host){if(!host)return;const b=this.size(),id=sceneId();host.append(b.el);b.host=host;if(!Live.some(l=>l.b==b))Live.push(this.live={b,get sc(){return LV(Pic.id)}});
     if(this.id!=id){const first=!this.id;clearTimeout(this.sw);const put=()=>{this.id=id;this.full=true;const now=performance.now();b.v.fill(0);for(let i=0;i<b.n;i++)b.go[i]=now+(first?250:0)+b.ord[i]*650+b.nz[i]*260;b.p=this.frac();if(!first)beadSnd(b.go.filter((_,i)=>b.ord[i]<b.p),.6);kick()};if(first)put();else{b.p=0;this.sw=setTimeout(put,420)}}
     else this.set(this.frac());kick()},
@@ -2317,6 +2325,8 @@ const Pic={b:null,id:null,full:true,
         beadSnd(fresh.map(i=>b.go[i]));
         if(seen&&fresh.length){const n=Math.min(FX.sl>1?76:130,fresh.length);for(let k=0;k<n;k++){const i=fresh[(k*fresh.length/n)|0],[x,y]=b.pos(i),x1=r.left+x,y1=r.top+y,d=520+b.nz[i]*160;FX.p.push({fly:1,l:1,x0:from[0]+(b.nz[i]-.5)*50,y0:from[1]+(b.nz[(i+9)%b.n]-.5)*34,x1,y1,cx:(from[0]+x1)/2+(b.nz[(i+5)%b.n]-.5)*190,cy:Math.min(from[1],y1)-20-b.nz[i]*90,t0:b.go[i]-d,d,r:b.step*(FX.sl>1?.54:.45),c:this.colOf(i)})}fxRun()}}}
     kick()},
+  again(from){const b=this.b;if(!b||!from||!S.set.motion)return;const r=b.c.getBoundingClientRect();if(r.bottom<=40)return;const now=performance.now(),l=[];for(let i=0;i<b.n;i++)if(b.on[i])l.push(i);if(!l.length)return;b.sw0=now+900;const N=FX.sl>1?44:80,t=[];
+    for(let k=0;k<N;k++){const i=l[Math.random()*l.length|0],[x,y]=b.pos(i),x1=r.left+x,y1=r.top+y,d=520+b.nz[i]*160,t0=now+100+Math.random()*420;t.push(t0+d);FX.p.push({fly:1,l:1,x0:from[0]+(b.nz[i]-.5)*50,y0:from[1]+(b.nz[(i+9)%b.n]-.5)*34,x1,y1,cx:(from[0]+x1)/2+(b.nz[(i+5)%b.n]-.5)*190,cy:Math.min(from[1],y1)-20-b.nz[i]*90,t0,d,r:b.step*(FX.sl>1?.54:.45),c:this.colOf(i)})}beadSnd(t);fxRun();kick()},
   colOf(i){const c=this.b.rgb,o=i*3;return`rgb(${c[o]+14},${c[o+1]+14},${c[o+2]+14})`}};
 /* lpC: сколько стоит кадр, lpS: когда листали. Тяжёлая картина рисуется реже и замирает на время прокрутки */
 let lpC=0,lpS=0;document.addEventListener('scroll',()=>{lpS=performance.now()},{passive:true,capture:true});
@@ -2337,8 +2347,8 @@ const thumbs={};function thumb(id){const k=id+isDark();return thumbs[k]=thumbs[k
 /* приветствие всегда в одну строку, каким бы длинным ни было имя */
 function fitHi(){const h=$('#scr-today .hi');if(!h||!h.clientWidth)return;h.style.fontSize='';const k=h.clientWidth/h.scrollWidth;if(k<1)h.style.fontSize=Math.max(1.05,2*k*.985).toFixed(2)+'rem'}
 function hydrate(el){inkAll(el);wHyd(el);fitHi();$$('[data-street]',el).forEach(e=>{if(!e.firstChild)stPrev(e)});Pic.size&&Pic.mount($('#pic',el));$$('[data-mini]',el).forEach(e=>{if(!e.firstChild)e.append(mini(e.dataset.mini,+e.dataset.w||80,+e.dataset.st||4,e.dataset.p==null?1:+e.dataset.p,!isDark()))});
-  $$('[data-th]',el).forEach(e=>{if(!e.firstChild)THO.observe(e)})}
-const thq=[];let thOn=false;function thRun(){const e=thq.shift();if(!e){thOn=false;return}if(e.isConnected&&!e.firstChild){const t=thumb(e.dataset.th),c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.style.cssText='width:100%;height:auto';c.getContext('2d').drawImage(t,0,0);e.append(c)}setTimeout(thRun,24)}
+  $$('[data-th]',el).forEach(e=>{if(!$('canvas',e))THO.observe(e)})}
+const thq=[];let thOn=false;function thRun(){const e=thq.shift();if(!e){thOn=false;return}if(e.isConnected&&!$('canvas',e)){const t=thumb(e.dataset.th),c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.style.cssText='width:100%;height:auto';c.getContext('2d').drawImage(t,0,0);e.append(c)}setTimeout(thRun,24)}
 const THO=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){THO.unobserve(x.target);thq.push(x.target)}if(thq.length&&!thOn){thOn=true;setTimeout(thRun,30)}},{rootMargin:'300px'});
 const art=(id,w=96,p)=>`<span class="mart" data-mini="${id}" data-w="${w}" data-st="${w/22}"${p!=null?` data-p="${p}"`:''}></span>`;
 /* ───────── знаки важности из мелкого бисера ───────── */
@@ -2464,7 +2474,7 @@ function vToday(){round();const all=dueNow(),late=all.filter(t=>t.date<NOW).sort
     if(!nx.length)h+=emptyT("Nada por delante","Apunta una tarea para cualquier día.",[["Mañana",add(NOW,1)],[cap(WDS[6]),upc(6)],["Otro día",'']]);return h}
   if(only)h+=lateH();
   if(now.length)h+=grouped(now);
-  if(!now.length&&!only)h+=dr.length?emptyT("Imagen completa",`Hecho: ${dela(dr.length)}. El sello del día ya está en el álbum.`):emptyT("La imagen espera",dn.length?"La anterior ya está en el álbum. Una tarea nueva empezará esta.":"Cada tarea hecha enciende una parte.",[["Añadir tarea",NOW]]);
+  if(!now.length&&!only)h+=dr.length?emptyT("Imagen completa",`Hecho: ${dela(dr.length)}. El sello del día ya está en el álbum.`):ownOn()?emptyT("Día libre","La nueva tarea aparecerá aquí.",[["Añadir tarea",NOW]]):emptyT("La imagen espera",dn.length?"La anterior ya está en el álbum. Una tarea nueva empezará esta.":"Cada tarea hecha enciende una parte.",[["Añadir tarea",NOW]]);
   if(late.length&&!only)h+=`<div class="li wait" data-key="s_wait"><button class="x" data-act="segt" data-k="past">${ic('clock')}<span>Pendientes de antes: ${late.length}<small>No afectan a la imagen</small></span></button><button class="chip" data-act="lateToday">A hoy</button></div>`;
   h+=restH()+bkH();
   const soon=nx.filter(t=>t.date).sort(smart);if(soon.length)h+=sec("Pronto",null,`<button class="r" data-act="segt" data-k="next">${soon.length>3?`Todas, ${nx.length}`:"Todas"}</button>`,'soon')+rows(soon.slice(0,3),{date:true});
@@ -2538,7 +2548,7 @@ const zBtn=k=>{const b=zBase(k),on=ZEN[b]&&zGot().has(b);return ZEN[b]?`<button 
 const skyOpt=()=>{const g=(k,l,o)=>`<div class="opt"><span>${l}</span><div class="seg">${o.map(([v,n])=>`<button class="chip${S.set[k]==v?' on':''}" data-act="sky" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>${k=='wx'?`<p class="sby" id="skl">${skyLine()}</p>`:''}</div>`;return`<div id="sko">${g('sky',"Luz",[['clock',"Según la hora"],['off',"Como se dibujó"]])}${g('wx',"Tiempo en el cuadro",[['',"La suya"],['rain',"Lluvia"],['snow',"Nieve"],['fog',"Niebla"]])}</div>`};
 const chgV=()=>S.set.scene=='auto'?S.set.chg:'off';
 const sg2=(k,o)=>`<div class="seg" data-sg="${k}">${o.map(([v,n])=>`<button class="chip${(k=='chg'?chgV():S.set.pool)==v?' on':''}" data-act="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
-const thsH=k=>(S.set.pool=='time'?ALL:poolOf(S.set.pool)).map(s=>`<button class="thb${k==s.id?' on':''}" data-act="scene" data-k="${s.id}"><span data-th="${s.id}"></span>${s.name}</button>`).join('');
+const thsH=k=>{const g=pGot(),l=S.set.pool=='time'?ALL:poolOf(S.set.pool),n=l.filter(s=>g.has(s.id)).length;return`<p class="sby thn"><i class="got">${ic('check')}</i>${`${n} de ${l.length} completados`}</p>`+l.map(s=>`<button class="thb${k==s.id?' on':''}" data-act="scene" data-k="${s.id}"${g.has(s.id)?` aria-label="${esc(s.name)}, completado"`:''}><span data-th="${s.id}">${g.has(s.id)?`<i class="got">${ic('check')}</i>`:''}</span>${s.name}</button>`).join('')}
 
 /* страницы */
 function vList(k){const sm=SM[k],l=!sm&&L(k),o=open();let h=`<div class="top"><button class="ib back" data-act="back" aria-label="Atrás">${ic('chevron-left')}</button><div class="h"><h1>${esc(sm?sm[0]:l.name)}</h1></div>${k!='done'?`<button class="ib" data-act="sort" aria-label="Orden de tareas">${ic('arrow-up-down')}</button>`:''}${l?`<button class="ib" data-act="editList" data-k="${k}" aria-label="Editar lista">${ic('pencil')}</button>`:''}</div>`;
@@ -2624,7 +2634,7 @@ function finish(t,ts=Date.now()){nat('dismiss',t.id);round();const d=day(ts),l0=
   if(t.rep)delete t.ink;if(d==NOW)S.pr={d,p:Math.min(1,p0+(1-p0)/(l0.length+(was?0:1)))}}
 function complete(t,row,o={}){mark();const pt=t.pri;t.ink=[o.pw??.42,Math.random()*99990|0];const look={pri:pt,ink:t.ink};finish(t);save();const m=S.set.motion,c=row&&$('.rowin',row);let at=null,hit=0;
   if(c){row.classList.add('doing');$('.chk',row).setAttribute('aria-checked','true');[hit,at]=stamp(row,look,o)}else setTimeout(()=>{snd('done',pt);bz(22,170)},0);
-  const n=doneR().length,tot=n+dayLeft().length;if($('#pic',topEl()))setTimeout(()=>{Pic.set(Pic.frac(),at);const e=$('#tally',topEl());if(e)tallyTo(e,progH(n,tot))},hit+40);
+  const n=doneR().length,tot=n+dayLeft().length;if($('#pic',topEl()))setTimeout(()=>{ownOn()?Pic.again(at):Pic.set(Pic.frac(),at);const e=$('#tally',topEl());if(e)tallyTo(e,progH(n,tot))},hit+40);
   const e=$('#ltally',topEl());if(e&&!pages.some(p=>SM[p.k])&&pages.length){const T=+e.dataset.t,k=S.tasks.filter(x=>x.list==pages[pages.length-1].k&&x.done).length;tallyTo(e,`<b>${left(k,T)}</b><span>${k} de ${T}</span>`)}
   toast(t.rep?"Hecho. Próxima vez: "+nice(t.date):"Listo",true);later(1250);
   if(!dayLeft().length&&n&&S.fin!=NOW&&TAB=='today'&&!pages.length&&!sheets.length&&!SIT.on){S.fin=NOW;clearTimeout(finT);finT=setTimeout(()=>{if(!dayLeft().length)finale(n)},m?2000:300)}else if(!dayLeft().length&&n&&S.fin==NOW)setTimeout(()=>dayLeft().length||finPlay(.7),m?1100:200)}
@@ -2863,12 +2873,12 @@ const ACT={
  calSel:(b,d)=>{P.sel=d.d;if(S.set.calm=='week'||D(d.d).getMonth()!=D(P.cur).getMonth())P.cur=d.d;hap('tick');refresh()},
  calMove:(b,d)=>calMove(+d.n),calNow:()=>{P={sel:NOW,cur:NOW};refresh()},calMode:()=>{S.set.calm=S.set.calm=='week'?'month':'week';P.cur=P.sel;save();hap('tick');refresh()},
  wk:(b,d)=>{WK=Math.min(0,WK+ +d.n);refresh(false)},mon:(b,d)=>{const x=D(AM+'-01');x.setMonth(x.getMonth()+ +d.n);AM=iso(x).slice(0,7);snd('step',+d.n);const c=$('#scr-album .scroll');enter(c,vAlbum());S.set.motion&&$('.alb',c).animate([{transform:`translateX(${d.n*50}px)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})},day:(b,d)=>daySheet(d.d),
- pic:()=>{if(pages.some(p=>p.t=='scene'))return;const p=push('scene',{k:sceneId()});p.live=liveIn($('#big',p.el),p.k,dayP(),Math.min($('#app').offsetWidth,560),{wait:260,lv:1});picSt(p)},
- whole:()=>{const p=pages[pages.length-1];p.whole=!p.whole;p.live.to(p.whole?1:dayP());picSt(p);hap('tick')},
+ pic:()=>{if(pages.some(p=>p.t=='scene'))return;const p=push('scene',{k:sceneId()});p.live=liveIn($('#big',p.el),p.k,viewP(),Math.min($('#app').offsetWidth,560),{wait:260,lv:1});picSt(p)},
+ whole:()=>{const p=pages[pages.length-1],o=ownOn();if(!p.whole&&(o||pGot().has(p.k))){setOwn(!o);save();p.live.to(viewP());picSt(p);hap('tick');refresh(false);return}p.whole=!p.whole;p.live.to(p.whole?1:dayP());picSt(p);hap('tick')},
  scene:(b,d)=>{const p=pages[pages.length-1];pickScene(d.k);save();hap('tick');snd('step',1);showScene(p);ambSet(ambNow());$('.scroll',p.el).scrollTo({top:0,behavior:'smooth'})},
  shuf:()=>nextScene(1),tour:()=>tour(),tourNext:()=>TR&&TR.next(),tourEnd:()=>tourEnd(),voice:()=>voice(),
  pool:(b,d)=>{const p=pages[pages.length-1];S.set.pool=d.v;if(S.set.scene=='auto')S.pick=null;sgOn(b);save();hap('tick');if(sceneId()!=p.k){showScene(p);ambSet(ambNow())}const q=$('#ths',p.el);q.innerHTML=thsH(p.k);hydrate(q)},
- chg:(b,d)=>{const p=pages[pages.length-1],c=sceneId();if(d.v=='off'){S.set.scene=c;S.pick=null}else{S.set.scene='auto';S.set.chg=d.v;S.pick={k:slot().k,s:c}}sgOn(b);save();hap('tick')},
+ chg:(b,d)=>{const p=pages[pages.length-1],c=sceneId(),o=ownOn();if(d.v=='off'){S.set.scene=c;S.pick=null}else{S.set.scene='auto';S.set.chg=d.v;S.pick={k:slot().k,s:c}}if(o)S.own={s:c,k:ownK()};sgOn(b);save();hap('tick')},
  mix:()=>mixSheet(),sndRow:(b,d)=>{hap('tick');sndRow(d.k)},sndTry:()=>{hap('tick');sndTry(SQ.k)},sndPick:(b,d)=>{hap('tick');const k=SQ.k,v=d.v;if(k=='S')S.set.nav=v;else S.set.finale=v;save();$$('.snl .li',SQ.s.b).forEach(e=>{e.classList.toggle('on',e==b);e.setAttribute('aria-checked',e==b)});if(v=='off'){if(k=='F'&&finSrc){try{finSrc.stop()}catch(e){}finSrc=null}}else sndTry(k)},wpin:(b,d)=>{hap('tick');if(!nat('pin',d.k))toast("Añádelo tú: mantén pulsado un hueco de la pantalla y elige Widgets")},restTom:()=>{mark();const l=restL();l.forEach(t=>t.date=add(NOW,1));save();refresh();toast("Movidas a mañana: "+dela(l.length),true)},bkNo:()=>{S.set.bk=Date.now();save();refresh();toast("Te lo recordaré en una semana")},mxStd:()=>{mxSet(false);hap('tick');mxDraw()},mxOwn:()=>{mxSet(true);hap('tick');mxDraw()},mxZero:()=>{delete S.mix[MX.z];save();mxLive();hap('tick');mxDraw();toast("Los sonidos vuelven a ser estándar")},mxPlay:(b,d)=>{hap('tick');mxPlay(d.k)},mxOn:()=>{SIT.on?ACT.sitS():ACT.amb();mxDraw()},
  amb:()=>{if(AMB.mu&&S.set.amb){AMB.mu=0;AMB.mo=1}else S.set.amb=!S.set.amb;save();hap('tick');ambSet(ambNow());ambUI();const c=$('#ambc');if(S.set.amb&&!c)toast(hearLine(ambNow()))},
  sky:(b,d)=>{hap('tick');S.set[d.k]=d.v;save();skyRe()},
@@ -2979,7 +2989,7 @@ window.__insets=(t,b)=>{root.style.setProperty('--sat',t+'px');root.style.setPro
 window.__theme=()=>{look();refresh(false)};
 window.__perm=()=>{reSet();save();if(nat('canNotify'))exactAsk()};
 window.__msg=m=>toast(m);
-window.__import=txt=>{let x=null;try{x=clean(JSON.parse(txt))}catch(e){}if(!x)return toast("No es una copia de Hanmaru");ask("¿Restaurar la copia?",`El archivo tiene ${dela(x.tasks.length)}. Los datos actuales se reemplazarán.`,[["Restaurar",'',()=>{x.hello=true;S=x;snap=null;look();save(true);while(pages.length)pop();refresh(false);toast("Datos restaurados")}]])};
+window.__import=txt=>{let x=null;try{x=clean(JSON.parse(txt))}catch(e){}if(!x)return toast("No es una copia de Hanmaru");ask("¿Restaurar la copia?",`El archivo tiene ${dela(x.tasks.length)}. Los datos actuales se reemplazarán.`,[["Restaurar",'',()=>{x.hello=true;S=x;ownInit();snap=null;look();save(true);while(pages.length)pop();refresh(false);toast("Datos restaurados")}]])};
 function drain(){let q=[];try{q=JSON.parse(nat('drain')||'[]')}catch(e){}let c=false;for(const x of q){const t=T(x.id);if(t&&!t.done&&(!x.d||!t.rep||x.d==t.date)){finish(t,x.at);c=true}}return c}
 function intent(){let i=null;try{i=JSON.parse(nat('intent')||'null')}catch(e){}if(!i||!S.hello)return;while(sheets.length)close();if(i.share)addSheet(i.share.replace(/\s+/g,' ').trim().slice(0,400));else if(i.zen){while(pages.length)pop();go('zen')}else if(i.voice)voice();else if(i.add)addSheet();else if(i.open&&T(i.open))taskSheet(i.open)}
 window.__resume=()=>{reSet();const n=iso(new Date()),c=drain(),ch=n!=NOW;if(ch){if(P.sel==NOW)P={sel:n,cur:n};NOW=n}if(c||ch){save();if(!sheets.length&&!G)refresh(!ch)}else sync();intent()};
@@ -2987,7 +2997,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){AMB.hid=pe
 setInterval(()=>{if(document.hidden)return;if(iso(new Date())!=NOW)window.__resume();else if(TAB=='today'&&!pages.length&&!sheets.length&&!G&&Pic.id&&sceneId()!=Pic.id){save();refresh();ambSet(ambNow())}},20000);
 
 /* ───────── запуск ───────── */
-load();iosInit();look();mkWarm();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Secciones");$('#fab').setAttribute('aria-label',"Añadir tarea");
+load();ownInit();iosInit();look();mkWarm();root.lang=LNG;document.title="Hanmaru";nat('lang',LNG,LTAG);$('#nav').setAttribute('aria-label',"Secciones");$('#fab').setAttribute('aria-label',"Añadir tarea");
 $('#nav').innerHTML=`<div id="ind"></div>`+[['today','torii',"Hoy"],['plan','calendar-days',"Agenda"],0,['zen','',"Zen"],['album','book-open',"Álbum"]].map(x=>x?`<button class="t" data-act="tab" data-t="${x[0]}">${x[1]?ic(x[1]):'<i class="zic"></i>'}${x[2]}</button>`:'<i></i>').join('');
 $('#fab').innerHTML=ic('plus');
 if(S.hello){if(S.set.start=='lists'){TAB='plan';PLV='lists'}else if(VIEW[S.set.start])TAB=S.set.start}
